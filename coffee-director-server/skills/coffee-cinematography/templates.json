@@ -1,0 +1,536 @@
+{
+  "merchant_placeholders": [
+    "product_name",
+    "cup_geometry",
+    "liquid_visual",
+    "dominant_palette",
+    "store_vibe"
+  ],
+  "defaults": {
+    "cup_geometry": "the unmodified vessel in the merchant reference",
+    "liquid_visual": "the original drink surface, color, layers and visible ingredients",
+    "dominant_palette": [
+      "#5D4A38",
+      "#D4B894",
+      "#F4EFE6"
+    ],
+    "store_vibe": "a sunlit campus specialty café with pale oak trim"
+  },
+  "visual_hook_rules": [
+    {
+      "terms": [
+        "海盐奶盖",
+        "盐奶盖",
+        "sea-salt foam",
+        "sea salt foam"
+      ],
+      "cue": "a thick velvety sea-salt foam cap with delicate microbubbles"
+    },
+    {
+      "terms": [
+        "奶盖",
+        "冷泡沫",
+        "cold foam",
+        "foam cap"
+      ],
+      "cue": "a velvety foam cap with a fine, even microbubble texture"
+    },
+    {
+      "terms": [
+        "抹茶",
+        "matcha"
+      ],
+      "cue": "a saturated emerald matcha body with fine silky tonal gradients"
+    },
+    {
+      "terms": [
+        "生椰",
+        "椰乳",
+        "椰奶",
+        "椰香",
+        "coconut milk",
+        "coconut cream"
+      ],
+      "cue": "a soft ivory coconut-milk layer with a fine, creamy edge"
+    },
+    {
+      "terms": [
+        "气泡",
+        "苏打",
+        "sparkling",
+        "carbonated",
+        "fizzy",
+        "soda water"
+      ],
+      "cue": "delicate bright bubbles suspended in a translucent liquid"
+    },
+    {
+      "terms": [
+        "燕麦奶",
+        "燕麦拿铁",
+        "oat milk",
+        "oat latte"
+      ],
+      "cue": "a satin oat-milk surface with a gentle warm-ivory sheen"
+    },
+    {
+      "terms": [
+        "浓缩",
+        "油脂",
+        "espresso",
+        "crema"
+      ],
+      "cue": "a fine caramel-colored crema with tiny naturally clustered bubbles"
+    },
+    {
+      "terms": [
+        "拉花",
+        "latte art"
+      ],
+      "cue": "a sharply defined ivory milk motif resting on the coffee surface"
+    },
+    {
+      "terms": [
+        "冷萃",
+        "cold brew"
+      ],
+      "cue": "a clean, translucent roast-brown edge where backlight passes through the drink"
+    },
+    {
+      "terms": [
+        "冷饮",
+        "冰饮",
+        "冰块",
+        "iced",
+        "chilled"
+      ],
+      "cue": "crisp ice facets and minute highlights on natural condensation"
+    },
+    {
+      "terms": [
+        "低糖",
+        "少糖",
+        "零糖",
+        "无糖",
+        "清爽",
+        "low sugar",
+        "low-sugar",
+        "sugar-free",
+        "sugar free",
+        "zero sugar"
+      ],
+      "cue": "a clean luminous liquid edge with fine highlights at the surface"
+    }
+  ],
+  "negative_space_rules": {
+    "regular": "Fill the vertical frame with balanced editorial composition.",
+    "cta": "Keep the lower fifth calm, softly out of focus and completely clear of props."
+  },
+  "initial_entry_cue": "Open cleanly on the poised starting frame.",
+  "final_exit_cue": "Hold cleanly in calm hero stillness for the final 1.2 seconds.",
+  "first_last_frame_cue": "Smoothly evolve physical motion and framing from the supplied opening frame into the supplied closing frame without jump cuts.",
+  "styles": {
+    "fresh_healing": {
+      "label": "清爽治愈·日系胶片",
+      "keyframe_template": "Commercial specialty beverage still photography in vertical 9:16 portrait framing (1080x1920) of {{product_name}}, faithful to the uploaded product reference image. Match the physical cup in every detail: {{cup_geometry}}. Preserve the exact rim curvature, lid profile, wall thickness, proportions, surface texture and original brand markings. Inside the cup, render {{liquid_visual}}, emphasizing {{visual_hook_cue}}. Bring out sharp facets in any ice already present, authentic material refraction and fine micro-condensation on a chilled exterior.\n\nFrame as {{shot_size}} from {{camera_angle}}, placing the point of attention at {{eye_trace_anchor}}. Capture the poised starting moment: {{pre_action_pose}}. {{negative_space_rule}}\n\nSet the still in {{store_vibe}}, with {{background_elements}} and only the hands or props required by the setup. Use {{lighting_spec}} to reveal delicate liquid caustics and crisp rim highlights through translucent areas. Grade to {{color_mood}}, anchored to {{dominant_palette}}, while preserving the drink's actual ingredients and temperature cues. Shot in airy Japanese commercial film aesthetics on Kodak Portra-inspired color science: cool-neutral diffused window daylight, translucent backlit liquid glow, delicate dappled leaf reflections, crisp dew-like condensation, and fine organic 35mm grain.\n\nShoot on a 90mm commercial tabletop macro lens at f/2.8 with creamy optical falloff, crisp physical edges and clean, authentic surfaces.",
+      "veo_shot_template": "A vertical 9:16 specialty coffee commercial shot of {{product_name}}, animating seamlessly from the supplied starting frame.\n\n{{first_last_frame_continuity}}{{shot_size}}, {{camera_angle}}, {{camera_movement_veo}}. Establish the opening point of attention at {{eye_trace_anchor}} within the first 0.8 seconds. {{transition_entry_cue}} {{negative_space_rule}}\n\nKeep the cup's optically rigid walls, proportions, lid fit and original markings fixed throughout. Through the middle of the take, build one continuous kinetic beat: {{primary_action}}. Let natural gravity, viscous liquid inertia and crisp surface tension drive the action, with restrained movement around it. {{secondary_ambient_motion}} Let {{visual_hook_cue}} catch the light as the action develops. Carry the point of attention to {{eye_trace_exit_anchor}} at the cut. {{transition_exit_cue}}\n\nSet the action in {{store_vibe}}, with {{background_elements}} softly separated by shallow depth of field. Use {{lighting_spec}} to draw living specular highlights and translucent backlit glow through {{liquid_visual}}. Grade to {{color_mood}}, anchored to {{dominant_palette}}, while preserving the drink's actual ingredients and temperature cues. Shot in airy Japanese commercial film aesthetics on Kodak Portra-inspired color science: cool-neutral diffused window daylight, translucent backlit liquid glow, delicate dappled leaf reflections, crisp dew-like condensation, and fine organic 35mm grain.\n\nThe soundtrack captures close-miked, tactile coffee-bar ASMR: {{asmr_cue}} over {{ambience_cue}}. Strictly no human voice or speech. Leave clean acoustic space for an instrumental bed added in post.",
+      "shots": [
+        {
+          "role": "hook",
+          "scene_location": "espresso bar preparation station",
+          "duration_sec": 4,
+          "framing": "top_down_macro",
+          "camera_angle": "top_down_90",
+          "camera_movement": "overhead_micro_push",
+          "movement_reason": "Draw the eye straight into the cold liquid's first contact with the ice while keeping the rim circular.",
+          "eye_trace_entry": [
+            0.48,
+            0.44
+          ],
+          "eye_trace_exit": [
+            0.49,
+            0.51
+          ],
+          "generation_mode": "image_to_video",
+          "primary_action": "Pour one continuous ribbon of matcha into the hero cup until the stream meets a dropping ice cube in one clean contact beat",
+          "secondary_ambient_motion": "The contact makes a small ripple, and the ice settles after the pour hits",
+          "background_elements": "a pale bar mat and a few edge-of-frame espresso-bar details",
+          "lighting_spec": "broad natural overhead light with a mild green bounce from the drink",
+          "color_mood": "clean matcha green, restrained milky highlights and oat-colored neutrals",
+          "ambience_cue": "quiet café preparation tone under the pour",
+          "title": "抹茶入冰",
+          "asmr_cue": "a close clean pour with one distinct ice clink",
+          "sfx_id": "sfx_ice_clink",
+          "pre_action_pose": "a slender ceramic spout poised just above the still ice-filled rim, with a glossy bead resting at the lip",
+          "visual_hook_cue": "a luminous liquid edge and the crisp facets of the existing ice"
+        },
+        {
+          "role": "detail",
+          "scene_location": "backlit glass edge at the espresso pass",
+          "duration_sec": 5,
+          "framing": "macro_100mm",
+          "camera_angle": "eye_level",
+          "camera_movement": "locked_macro",
+          "movement_reason": "Maintain the same liquid contact point across the cut and let the texture supply the action.",
+          "eye_trace_entry": [
+            0.49,
+            0.51
+          ],
+          "eye_trace_exit": [
+            0.51,
+            0.49
+          ],
+          "generation_mode": "image_to_video",
+          "primary_action": "Let the matched stream roll through the lower layer into one slow, naturally stratifying swirl",
+          "secondary_ambient_motion": "Tinier droplets on the outside of the cup catch the light as the layers settle",
+          "background_elements": "a narrow frosted-window stripe and a pale textured surface in soft falloff",
+          "lighting_spec": "soft directional window backlight, crisp ice edges and translucent subsurface highlights",
+          "color_mood": "clear matcha green over coconut cream, with softly rolled shadows",
+          "ambience_cue": "gentle airy room tone",
+          "title": "杯壁分层",
+          "asmr_cue": "one soft swirl and settling ice",
+          "sfx_id": "sfx_liquid_pour",
+          "pre_action_pose": "the lens level with the glass, the existing layers poised beneath the point of contact",
+          "visual_hook_cue": "a fine tonal edge between the drink's existing layers"
+        },
+        {
+          "role": "scene",
+          "scene_location": "window wood table",
+          "duration_sec": 6,
+          "framing": "medium_shallow",
+          "camera_angle": "eye_level_three_quarter",
+          "camera_movement": "handheld_gentle_follow",
+          "movement_reason": "Open up the store setting while keeping the viewer's glance with the cup at shallow depth of field.",
+          "eye_trace_entry": [
+            0.51,
+            0.49
+          ],
+          "eye_trace_exit": [
+            0.5,
+            0.53
+          ],
+          "generation_mode": "image_to_video",
+          "primary_action": "Make one gentle stabilized pass beside the resting cup, letting the visual center settle as the view opens to the window",
+          "secondary_ambient_motion": "Dappled window sunlight breathes lightly across the pale wood",
+          "background_elements": "a pale wood table, blurred window foliage and a café bench",
+          "lighting_spec": "late morning dappled natural sunlight with soft interior fill",
+          "color_mood": "oat beige, pale green reflections and restrained film grain",
+          "ambience_cue": "subtle daylight café ambience",
+          "title": "窗边小歇",
+          "asmr_cue": "a small cloth movement and quiet settling ice",
+          "sfx_id": "sfx_cafe_ambience",
+          "pre_action_pose": "the cup at rest beside the window with its rim and sunlit reflections poised as soft circular bokeh on the opening focus plane",
+          "visual_hook_cue": "a soft edge highlight on the cup and the drink's original surface"
+        },
+        {
+          "role": "cta",
+          "scene_location": "clean oat hero surface",
+          "duration_sec": 5,
+          "framing": "hero_packshot",
+          "camera_angle": "eye_level_front",
+          "camera_movement": "slow_dolly_in",
+          "movement_reason": "Bring the viewer to the whole cup and keep the tabletop composition steady at the finish.",
+          "eye_trace_entry": [
+            0.5,
+            0.53
+          ],
+          "eye_trace_exit": [
+            0.5,
+            0.5
+          ],
+          "generation_mode": "image_to_video",
+          "primary_action": "Approach the settled hero cup in one gentle dolly move, then hold a clear final packshot",
+          "secondary_ambient_motion": "A faint bead of condensation catches the light along the stationary cup",
+          "background_elements": "a clean oat-toned surface with a soft curved window shadow",
+          "lighting_spec": "broad window light with a fine pale rim highlight",
+          "color_mood": "fresh botanical green balanced against creamy oatmeal",
+          "ambience_cue": "a quiet clean room tail",
+          "title": "清透主杯",
+          "asmr_cue": "a faint natural ice tick",
+          "sfx_id": null,
+          "pre_action_pose": "the entire hero cup standing still on the tabletop with its silhouette fully readable",
+          "visual_hook_cue": "the drink's original tones seen through the cup's clean silhouette"
+        }
+      ],
+      "transitions": [
+        {
+          "preset": "match_on_action"
+        },
+        {
+          "preset": "defocus_bokeh"
+        },
+        {
+          "preset": "eye_trace_hard_cut"
+        }
+      ]
+    },
+    "warm_film": {
+      "label": "暖调探店·手冲慢叙事",
+      "keyframe_template": "Commercial specialty beverage still photography in vertical 9:16 portrait framing (1080x1920) of {{product_name}}, faithful to the uploaded product reference image. Match the physical cup in every detail: {{cup_geometry}}. Preserve the exact rim curvature, lid profile, wall thickness, proportions, surface texture and original brand markings. Inside the cup, render {{liquid_visual}}, emphasizing {{visual_hook_cue}}. Bring out sharp facets in any ice already present, authentic material refraction and fine micro-condensation on a chilled exterior.\n\nFrame as {{shot_size}} from {{camera_angle}}, placing the point of attention at {{eye_trace_anchor}}. Capture the poised starting moment: {{pre_action_pose}}. {{negative_space_rule}}\n\nSet the still in {{store_vibe}}, with {{background_elements}} and only the hands or props required by the setup. Use {{lighting_spec}} to reveal delicate liquid caustics and crisp rim highlights through translucent areas. Grade to {{color_mood}}, anchored to {{dominant_palette}}, while preserving the drink's actual ingredients and temperature cues. Shot in tactile European specialty café film aesthetics: directional 3400K golden-hour amber sidelight slicing across warm walnut wood, luminous rim-lit wisps of rising steam, rich caramel crema contrast, velvety shadows, and subtle vintage halation.\n\nShoot on a 90mm commercial tabletop macro lens at f/2.8 with creamy optical falloff, crisp physical edges and clean, authentic surfaces.",
+      "veo_shot_template": "A vertical 9:16 specialty coffee commercial shot of {{product_name}}, animating seamlessly from the supplied starting frame.\n\n{{first_last_frame_continuity}}{{shot_size}}, {{camera_angle}}, {{camera_movement_veo}}. Establish the opening point of attention at {{eye_trace_anchor}} within the first 0.8 seconds. {{transition_entry_cue}} {{negative_space_rule}}\n\nKeep the cup's optically rigid walls, proportions, lid fit and original markings fixed throughout. Through the middle of the take, build one continuous kinetic beat: {{primary_action}}. Let natural gravity, viscous liquid inertia and crisp surface tension drive the action, with restrained movement around it. {{secondary_ambient_motion}} Let {{visual_hook_cue}} catch the light as the action develops. Carry the point of attention to {{eye_trace_exit_anchor}} at the cut. {{transition_exit_cue}}\n\nSet the action in {{store_vibe}}, with {{background_elements}} softly separated by shallow depth of field. Use {{lighting_spec}} to draw living specular highlights and translucent backlit glow through {{liquid_visual}}. Grade to {{color_mood}}, anchored to {{dominant_palette}}, while preserving the drink's actual ingredients and temperature cues. Shot in tactile European specialty café film aesthetics: directional 3400K golden-hour amber sidelight slicing across warm walnut wood, luminous rim-lit wisps of rising steam, rich caramel crema contrast, velvety shadows, and subtle vintage halation.\n\nThe soundtrack captures close-miked, tactile coffee-bar ASMR: {{asmr_cue}} over {{ambience_cue}}. Strictly no human voice or speech. Leave clean acoustic space for an instrumental bed added in post.",
+      "shots": [
+        {
+          "role": "hook",
+          "scene_location": "coffee-machine extraction station",
+          "duration_sec": 4,
+          "framing": "extraction_macro",
+          "camera_angle": "low_oblique_45",
+          "camera_movement": "locked_tripod",
+          "movement_reason": "Anchor the drink at the extraction outlet and make the liquid contact legible within a quiet, low-angle frame.",
+          "eye_trace_entry": [
+            0.47,
+            0.43
+          ],
+          "eye_trace_exit": [
+            0.5,
+            0.48
+          ],
+          "generation_mode": "first_last_frame",
+          "primary_action": "Follow one thin golden espresso-crema extraction into the hero cup, or the existing drink's equivalent preparation stream when its formulation is different",
+          "secondary_ambient_motion": "A little surface reflection gathers at the edge of the real liquid",
+          "background_elements": "a refined coffee-machine group head, warm metal and softly blurred café equipment",
+          "lighting_spec": "low raking golden light with deep, softly filled shadows",
+          "color_mood": "honey amber, roasted brown and believable crema or the product's original color",
+          "ambience_cue": "distant café room tone",
+          "title": "吧台萃取",
+          "asmr_cue": "a short natural machine hum and low liquid contact",
+          "sfx_id": "sfx_espresso_extract",
+          "pre_action_pose": "the reference cup centered under the extraction outlet, the surface below at rest",
+          "visual_hook_cue": "a warm reflected highlight at the edge of the existing drink surface"
+        },
+        {
+          "role": "detail",
+          "scene_location": "barista's milk-pour station with a ceramic counter setting",
+          "duration_sec": 5,
+          "framing": "pour_close",
+          "camera_angle": "high_oblique_30",
+          "camera_movement": "locked_macro",
+          "movement_reason": "Hold the same hero rim and liquid highlight while the milk or visible lighter layer forms its texture.",
+          "eye_trace_entry": [
+            0.5,
+            0.48
+          ],
+          "eye_trace_exit": [
+            0.52,
+            0.51
+          ],
+          "generation_mode": "image_to_video",
+          "primary_action": "Pour one fine ribbon of milk in slow motion to form a latte-art ripple where compatible with the merchant recipe, preserving the original cup and visible layers",
+          "secondary_ambient_motion": "A quiet specular glint follows the ripple across the drink's existing surface",
+          "background_elements": "a barista's pour pitcher and a soft background hint of ceramics and the wooden counter",
+          "lighting_spec": "a warm 30-degree window key light and soft bronze reflections",
+          "color_mood": "amber light, milk white and warm midtone browns with the original drink colors protected",
+          "ambience_cue": "a muted indoor café bed",
+          "title": "奶纹入杯",
+          "asmr_cue": "one soft restrained pouring sound",
+          "sfx_id": "sfx_milk_steam",
+          "pre_action_pose": "the pitcher tilted at the rim, its first bead poised above the undisturbed surface",
+          "visual_hook_cue": "a silky surface sheen with the drink's original tonal variation"
+        },
+        {
+          "role": "scene",
+          "scene_location": "warm wood service counter",
+          "duration_sec": 6,
+          "framing": "service_medium",
+          "camera_angle": "over_shoulder",
+          "camera_movement": "short_motivated_follow",
+          "movement_reason": "Track the place where the barista sets down the cup and keep the action readable through the foreground pass.",
+          "eye_trace_entry": [
+            0.52,
+            0.51
+          ],
+          "eye_trace_exit": [
+            0.5,
+            0.55
+          ],
+          "generation_mode": "image_to_video",
+          "primary_action": "Follow the barista over the shoulder as a hand sets the hero cup down once on the wood counter",
+          "secondary_ambient_motion": "Steam drifts softly only if the drink is visibly hot, and otherwise the counter and cup reflections stay clean",
+          "background_elements": "a timber serving counter, one diffuse tungsten fixture and an uncluttered working café",
+          "lighting_spec": "warm practical side light balanced by a faint tungsten window fill",
+          "color_mood": "warm roasted brown, natural skin tones and muted caramel light",
+          "ambience_cue": "low unobtrusive café room tone",
+          "title": "木窗递饮",
+          "asmr_cue": "one soft cup-on-wood sound",
+          "sfx_id": "sfx_cafe_ambience",
+          "pre_action_pose": "a softly defocused dark-linen sleeve veiling the right foreground, with the barista's cup held just above the wooden landing point behind it",
+          "visual_hook_cue": "a fine warm highlight across the cup and the original surface texture"
+        },
+        {
+          "role": "cta",
+          "scene_location": "afternoon service-bar hero station",
+          "duration_sec": 5,
+          "framing": "hero_packshot",
+          "camera_angle": "eye_level_three_quarter",
+          "camera_movement": "micro_arc_15",
+          "movement_reason": "Let the cup's profile and mark stay readable through a restrained arc that ends in a locked finish.",
+          "eye_trace_entry": [
+            0.5,
+            0.55
+          ],
+          "eye_trace_exit": [
+            0.5,
+            0.49
+          ],
+          "generation_mode": "image_to_video",
+          "primary_action": "Move in a single subtle 15-degree arc around the stationary hero cup, then let the final frame rest",
+          "secondary_ambient_motion": "A thin warm highlight travels along the unchanged cup wall",
+          "background_elements": "a clean timber-and-oat backdrop with distant café details in soft focus",
+          "lighting_spec": "warm 3500 K afternoon light with a soft side fill and gentle edge highlight",
+          "color_mood": "honey amber and dark roast against pale warm cream",
+          "ambience_cue": "a soft indoor room tail",
+          "title": "暖光定格",
+          "asmr_cue": "a faint ceramic room reflection",
+          "sfx_id": "sfx_cup_wood_set",
+          "pre_action_pose": "the reference cup resting squarely on walnut with its outline and original markings readable",
+          "visual_hook_cue": "a glancing amber reflection that defines the drink's existing finish"
+        }
+      ],
+      "transitions": [
+        {
+          "preset": "first_last_frame"
+        },
+        {
+          "preset": "passing_wipe"
+        },
+        {
+          "preset": "settled_hero_cut"
+        }
+      ]
+    },
+    "flash_promo": {
+      "label": "高能种草·强促销快切",
+      "keyframe_template": "Commercial specialty beverage still photography in vertical 9:16 portrait framing (1080x1920) of {{product_name}}, faithful to the uploaded product reference image. Match the physical cup in every detail: {{cup_geometry}}. Preserve the exact rim curvature, lid profile, wall thickness, proportions, surface texture and original brand markings. Inside the cup, render {{liquid_visual}}, emphasizing {{visual_hook_cue}}. Bring out sharp facets in any ice already present, authentic material refraction and fine micro-condensation on a chilled exterior.\n\nFrame as {{shot_size}} from {{camera_angle}}, placing the point of attention at {{eye_trace_anchor}}. Capture the poised starting moment: {{pre_action_pose}}. {{negative_space_rule}}\n\nSet the still in {{store_vibe}}, with {{background_elements}} and only the hands or props required by the setup. Use {{lighting_spec}} to reveal delicate liquid caustics and crisp rim highlights through translucent areas. Grade to {{color_mood}}, anchored to {{dominant_palette}}, while preserving the drink's actual ingredients and temperature cues. Shot in high-craft contemporary beverage commercial style: crisp studio-grade key light with punchy backlit liquid brilliance, razor-sharp ice edge highlights, lively micro-droplet shimmer, clean high-contrast separation, and snappy modern cadence.\n\nShoot on a 90mm commercial tabletop macro lens at f/2.8 with creamy optical falloff, crisp physical edges and clean, authentic surfaces.",
+      "veo_shot_template": "A vertical 9:16 specialty coffee commercial shot of {{product_name}}, animating seamlessly from the supplied starting frame.\n\n{{first_last_frame_continuity}}{{shot_size}}, {{camera_angle}}, {{camera_movement_veo}}. Establish the opening point of attention at {{eye_trace_anchor}} within the first 0.8 seconds. {{transition_entry_cue}} {{negative_space_rule}}\n\nKeep the cup's optically rigid walls, proportions, lid fit and original markings fixed throughout. Through the middle of the take, build one continuous kinetic beat: {{primary_action}}. Let natural gravity, viscous liquid inertia and crisp surface tension drive the action, with restrained movement around it. {{secondary_ambient_motion}} Let {{visual_hook_cue}} catch the light as the action develops. Carry the point of attention to {{eye_trace_exit_anchor}} at the cut. {{transition_exit_cue}}\n\nSet the action in {{store_vibe}}, with {{background_elements}} softly separated by shallow depth of field. Use {{lighting_spec}} to draw living specular highlights and translucent backlit glow through {{liquid_visual}}. Grade to {{color_mood}}, anchored to {{dominant_palette}}, while preserving the drink's actual ingredients and temperature cues. Shot in high-craft contemporary beverage commercial style: crisp studio-grade key light with punchy backlit liquid brilliance, razor-sharp ice edge highlights, lively micro-droplet shimmer, clean high-contrast separation, and snappy modern cadence.\n\nThe soundtrack captures close-miked, tactile coffee-bar ASMR: {{asmr_cue}} over {{ambience_cue}}. Strictly no human voice or speech. Leave clean acoustic space for an instrumental bed added in post.",
+      "shots": [
+        {
+          "role": "hook",
+          "scene_location": "front counter pickup point",
+          "duration_sec": 3.5,
+          "framing": "impact_close",
+          "camera_angle": "low_front",
+          "camera_movement": "short_motivated_follow",
+          "movement_reason": "Land the viewer's eye on the physical impact and create a controlled directional exit into the next cut.",
+          "eye_trace_entry": [
+            0.47,
+            0.5
+          ],
+          "eye_trace_exit": [
+            0.6,
+            0.5
+          ],
+          "generation_mode": "image_to_video",
+          "primary_action": "Land the reference iced cup firmly on the counter in one decisive movement",
+          "secondary_ambient_motion": "Condensation glints and a small bead trembles on the original cup at contact",
+          "background_elements": "a dark espresso-toned service wall and a clean contrasting counter lip",
+          "lighting_spec": "bright side key catching crisp condensation with dark warm fill",
+          "color_mood": "espresso red, deep coffee shadows and cream-gold highlights",
+          "ambience_cue": "tight café room tone",
+          "title": "新品落台",
+          "asmr_cue": "one crisp cup landing with short ice chatter",
+          "sfx_id": "sfx_ice_clink",
+          "pre_action_pose": "the chilled cup held just above its landing point, with the base parallel to the counter",
+          "visual_hook_cue": "bright points of light on the cup's existing glossy surface"
+        },
+        {
+          "role": "detail",
+          "scene_location": "café seating table",
+          "duration_sec": 5,
+          "framing": "two_cup_close",
+          "camera_angle": "high_oblique_45",
+          "camera_movement": "short_motivated_follow",
+          "movement_reason": "Match the incoming rightward eye trace into the two cups' contact point and keep the lead cup readable.",
+          "eye_trace_entry": [
+            0.6,
+            0.5
+          ],
+          "eye_trace_exit": [
+            0.52,
+            0.5
+          ],
+          "generation_mode": "image_to_video",
+          "primary_action": "Bring one matching supporting cup into frame for a single clink against the hero cup",
+          "secondary_ambient_motion": "The ice settles with a tiny rebound after the cups separate",
+          "background_elements": "a compact café table with sparse warm-toned props and a blurred seat",
+          "lighting_spec": "clean 45-degree directional side light with crisp rim highlights",
+          "color_mood": "contrasty cream, warm wood and the real drink's palette",
+          "ambience_cue": "short café table room tone",
+          "title": "双杯碰响",
+          "asmr_cue": "one tactile clink with a short ice settle",
+          "sfx_id": "sfx_ice_clink",
+          "pre_action_pose": "the two matching cups held just apart with their rims lined up for a single clink",
+          "visual_hook_cue": "a clean edge highlight on the lead drink's original ingredients"
+        },
+        {
+          "role": "scene",
+          "scene_location": "café doorway onto a campus walkway",
+          "duration_sec": 6,
+          "framing": "pov_medium",
+          "camera_angle": "first_person_pov",
+          "camera_movement": "first_person_walk",
+          "movement_reason": "Use forward movement into daylight to change the setting while maintaining a consistent cup position and scale.",
+          "eye_trace_entry": [
+            0.52,
+            0.5
+          ],
+          "eye_trace_exit": [
+            0.5,
+            0.54
+          ],
+          "generation_mode": "image_to_video",
+          "primary_action": "Walk forward through the café door into bright campus sunlight in one continuous first-person movement, keeping the cup in the same hand and in view",
+          "secondary_ambient_motion": "Exterior light opens naturally across the existing cup as the doorway passes",
+          "background_elements": "a readable café doorway and bright defocused campus greenery",
+          "lighting_spec": "a transition from warm indoor fill to clean campus sunlight with natural exposure adaptation",
+          "color_mood": "crisp daylight cream, leafy highlights and warm roast shadows",
+          "ambience_cue": "a diffuse outdoor campus bed",
+          "title": "带出咖啡店",
+          "asmr_cue": "one soft threshold footstep and ambient door movement",
+          "sfx_id": null,
+          "pre_action_pose": "a steady first-person grip on the lead cup, with one foot at the threshold and the body poised toward daylight",
+          "visual_hook_cue": "crisp daylight separating the cup from the background"
+        },
+        {
+          "role": "cta",
+          "scene_location": "high-contrast hero packshot set",
+          "duration_sec": 5.5,
+          "framing": "hero_packshot",
+          "camera_angle": "eye_level_front",
+          "camera_movement": "locked_tripod",
+          "movement_reason": "Hold the visual center and preserve the negative space of the tabletop composition.",
+          "eye_trace_entry": [
+            0.5,
+            0.54
+          ],
+          "eye_trace_exit": [
+            0.5,
+            0.49
+          ],
+          "generation_mode": "image_to_video",
+          "primary_action": "Let the just-settled hero cup become completely still in one locked packshot",
+          "secondary_ambient_motion": "A tight highlight glints on existing condensation or the original finish",
+          "background_elements": "a plain warm-cream hero surface against a deep espresso-red background",
+          "lighting_spec": "high-contrast warm side key with a narrow cream rim and controlled ambient fill",
+          "color_mood": "roasted red, cream-gold highlights and the original drink color",
+          "ambience_cue": "a short unobtrusive room tone tail",
+          "title": "优惠收口",
+          "asmr_cue": "one quiet ice tick after the action",
+          "sfx_id": "sfx_cup_wood_set",
+          "pre_action_pose": "the reference cup set at screen center with its original proportions and markings cleanly readable",
+          "visual_hook_cue": "the drink's original texture picked out by a narrow specular edge"
+        }
+      ],
+      "transitions": [
+        {
+          "preset": "whip_pan_right"
+        },
+        {
+          "preset": "speed_ramp"
+        },
+        {
+          "preset": "beat_hard_cut"
+        }
+      ]
+    }
+  }
+}

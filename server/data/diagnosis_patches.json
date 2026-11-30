@@ -1,0 +1,28 @@
+{
+  "cup_deformed": {
+    "intent": "固定杯身轮廓、杯口比例及原有标识位置。",
+    "prompt": "Lock the original cup silhouette, rim ellipse, side contours and material in every frame. Keep the existing logo attached to the same front surface at original size; do not invent or redraw lettering.",
+    "negative": ["warped logo", "moving label", "breathing rim", "double cup outline"],
+    "camera": "locked_macro",
+    "motion": "Keep the product axis fixed; allow only gentle motion inside the drink."
+  },
+  "motion_stiff": {
+    "intent": "让液体运动连贯一点，保留真实的收势。",
+    "prompt": "Give the visible liquid coherent downward inertia, soft contact and a flowing acceleration-to-settle arc. Favor continuous inter-frame flow, brief ripples and natural viscosity over a static start or abrupt mechanical stop.",
+    "negative": ["frozen liquid", "stepwise movement", "holding liquid in midair", "synthetic speed ramp"],
+    "motion": "Increase fluid motion relative to camera motion with clearly readable acceleration and a natural deceleration."
+  },
+  "lighting_flat": {
+    "intent": "用透亮的黄金逆光提亮饮品与冰块表面。",
+    "prompt": "Replace flat frontal lighting with a broad golden backlight and soft neutral front bounce. Preserve real drink color, controlled translucency and crisp ice highlights without overexposure.",
+    "negative": ["muddy shadows", "blown highlights", "muddy drink color", "implausible glow"],
+    "motion": "Keep light direction and exposure consistent through the full shot."
+  },
+  "alternate_angle": {
+    "intent": "换一个可辨认的新视角，保留杯形和连续感。",
+    "prompt": "Adopt the newly selected camera axis with a restrained move. Keep the same tabletop, drink, orientation and label; preserve the overall light direction across the cut.",
+    "negative": ["inverted label", "broken screen direction", "extreme perspective bend"],
+    "rotateCamera": true,
+    "motion": "Use a short continuous movement so the new point of view reads without a sudden jump."
+  }
+}

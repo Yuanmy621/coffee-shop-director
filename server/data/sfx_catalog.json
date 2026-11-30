@@ -1,0 +1,107 @@
+[
+  {
+    "id": "sfx_ice_clink",
+    "name": "冰块落杯清脆撞击",
+    "category": "asmr",
+    "file_path": "sfx_catalog/ice_clink.wav",
+    "default_gain": 0.55,
+    "j_cut_lead_sec": 0.4,
+    "recommended_for": [
+      "fresh_healing",
+      "match_on_action"
+    ],
+    "download_guide": "Mixkit / Pixabay 搜: 'ice cubes glass drop clink' (CC0 / Free License)"
+  },
+  {
+    "id": "sfx_liquid_pour",
+    "name": "冰饮/抹茶缓缓倾倒",
+    "category": "asmr",
+    "file_path": "sfx_catalog/liquid_pour.wav",
+    "default_gain": 0.5,
+    "j_cut_lead_sec": 0.3,
+    "recommended_for": [
+      "fresh_healing",
+      "warm_film",
+      "match_on_action"
+    ],
+    "download_guide": "Pixabay / Freesound CC0 搜: 'cold drink pouring glass ice'"
+  },
+  {
+    "id": "sfx_espresso_extract",
+    "name": "意式浓缩机器萃取声",
+    "category": "asmr",
+    "file_path": "sfx_catalog/espresso_extract.wav",
+    "default_gain": 0.48,
+    "j_cut_lead_sec": 0.35,
+    "recommended_for": [
+      "warm_film"
+    ],
+    "download_guide": "Mixkit / Pixabay 搜: 'espresso coffee machine brewing'"
+  },
+  {
+    "id": "sfx_milk_steam",
+    "name": "蒸汽棒细密打奶泡",
+    "category": "asmr",
+    "file_path": "sfx_catalog/milk_steam.wav",
+    "default_gain": 0.42,
+    "j_cut_lead_sec": 0.45,
+    "recommended_for": [
+      "warm_film",
+      "defocus_bokeh"
+    ],
+    "download_guide": "Pixabay / Freesound CC0 搜: 'coffee milk steamer frothing'"
+  },
+  {
+    "id": "sfx_cup_wood_set",
+    "name": "咖啡杯轻放木质吧台",
+    "category": "asmr",
+    "file_path": "sfx_catalog/cup_wood_set.wav",
+    "default_gain": 0.6,
+    "j_cut_lead_sec": 0.0,
+    "recommended_for": [
+      "warm_film",
+      "flash_promo",
+      "cta"
+    ],
+    "download_guide": "Mixkit / Pixabay 搜: 'coffee mug cup placed on wooden table'"
+  },
+  {
+    "id": "sfx_fizz_bubbles",
+    "name": "冷萃/气泡微响滋滋声",
+    "category": "asmr",
+    "file_path": "sfx_catalog/fizz_bubbles.wav",
+    "default_gain": 0.45,
+    "j_cut_lead_sec": 0.25,
+    "recommended_for": [
+      "fresh_healing"
+    ],
+    "download_guide": "Pixabay 搜: 'sparkling water soda fizz bubbles close up'"
+  },
+  {
+    "id": "sfx_whip_whoosh",
+    "name": "柔和低频甩镜风声 (Whoosh)",
+    "category": "transition",
+    "file_path": "sfx_catalog/whip_whoosh.wav",
+    "default_gain": 0.58,
+    "j_cut_lead_sec": 0.14,
+    "recommended_for": [
+      "flash_promo",
+      "whip_pan_right"
+    ],
+    "download_guide": "Mixkit 搜: 'soft cinematic swoosh transition' (避开刺耳科幻风)"
+  },
+  {
+    "id": "sfx_cafe_ambience",
+    "name": "极轻午后咖啡馆氛围底噪",
+    "category": "ambience",
+    "file_path": "sfx_catalog/cafe_ambience.wav",
+    "default_gain": 0.18,
+    "j_cut_lead_sec": 0.5,
+    "recommended_for": [
+      "warm_film",
+      "fresh_healing",
+      "l_cut"
+    ],
+    "download_guide": "Pixabay 搜: 'quiet coffee shop subtle ambience soft'"
+  }
+]

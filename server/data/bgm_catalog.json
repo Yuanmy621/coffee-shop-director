@@ -1,0 +1,156 @@
+[
+  {
+    "id": "fresh_affogato",
+    "title": "Affogato",
+    "artist": "Lukrembo",
+    "style_tags": [
+      "fresh_healing"
+    ],
+    "bpm": 82,
+    "hook_start_sec": 8.0,
+    "file_path": "bgm_catalog/lukrembo_affogato.mp3",
+    "source_platform": "Free To Use (freetouse.com)",
+    "license": "Free To Use (Credit: Lukrembo)",
+    "mood_desc": "清透电钢 Lo-Fi · 适合生椰抹茶、阿芙佳朵与冰拿铁"
+  },
+  {
+    "id": "fresh_boba_tea",
+    "title": "Boba Tea",
+    "artist": "Lukrembo",
+    "style_tags": [
+      "fresh_healing"
+    ],
+    "bpm": 90,
+    "hook_start_sec": 6.0,
+    "file_path": "bgm_catalog/lukrembo_boba_tea.mp3",
+    "source_platform": "Free To Use (freetouse.com)",
+    "license": "Free To Use (Credit: Lukrembo)",
+    "mood_desc": "清甜灵动 Chill-Hop · 适合果咖、气泡冷萃特调"
+  },
+  {
+    "id": "fresh_marshmallow",
+    "title": "Marshmallow",
+    "artist": "Lukrembo",
+    "style_tags": [
+      "fresh_healing"
+    ],
+    "bpm": 75,
+    "hook_start_sec": 8.5,
+    "file_path": "bgm_catalog/lukrembo_marshmallow.mp3",
+    "source_platform": "Free To Use / Free Stock Music",
+    "license": "Free To Use (Credit: Lukrembo)",
+    "mood_desc": "梦幻柔和 Lo-Fi · 适合海盐奶盖与燕麦冷饮"
+  },
+  {
+    "id": "fresh_lost_in_a_dream",
+    "title": "Lost in a Dream",
+    "artist": "Michael Ramir C",
+    "style_tags": [
+      "fresh_healing"
+    ],
+    "bpm": 86,
+    "hook_start_sec": 4.0,
+    "file_path": "bgm_catalog/mixkit_lost_in_a_dream.mp3",
+    "source_platform": "Mixkit (mixkit.co/free-stock-music)",
+    "license": "Mixkit Stock Music Free License (No Attribution Required)",
+    "mood_desc": "轻快原声吉他与贝斯 · 适合校园早安冷萃、清柠美式"
+  },
+  {
+    "id": "warm_bossa_antigua",
+    "title": "Bossa Antigua",
+    "artist": "Kevin MacLeod",
+    "style_tags": [
+      "warm_film"
+    ],
+    "bpm": 78,
+    "hook_start_sec": 4.0,
+    "file_path": "bgm_catalog/incompetech_bossa_antigua.mp3",
+    "source_platform": "Incompetech (incompetech.com)",
+    "license": "CC BY 4.0 (Kevin MacLeod)",
+    "mood_desc": "经典尼龙吉他巴萨诺瓦 · 适合手冲单品与经典热拿铁"
+  },
+  {
+    "id": "warm_soul_jazz",
+    "title": "Soul Jazz",
+    "artist": "Francisco Alvear",
+    "style_tags": [
+      "warm_film"
+    ],
+    "bpm": 74,
+    "hook_start_sec": 5.0,
+    "file_path": "bgm_catalog/mixkit_soul_jazz.mp3",
+    "source_platform": "Mixkit (mixkit.co/free-stock-music)",
+    "license": "Mixkit Stock Music Free License (No Attribution Required)",
+    "mood_desc": "醇厚低音提琴爵士 · 适合 Dirty、澳白与深烘意式"
+  },
+  {
+    "id": "warm_nostalgic_night",
+    "title": "Nostalgic Night",
+    "artist": "Michael Ramir C",
+    "style_tags": [
+      "warm_film"
+    ],
+    "bpm": 70,
+    "hook_start_sec": 6.0,
+    "file_path": "bgm_catalog/mixkit_nostalgic_night.mp3",
+    "source_platform": "Mixkit (mixkit.co/free-stock-music)",
+    "license": "Mixkit Stock Music Free License (No Attribution Required)",
+    "mood_desc": "复古胶片氛围 Lounge · 适合肉桂拿铁、雨天暖调探店"
+  },
+  {
+    "id": "warm_late_night_decaf",
+    "title": "Late-Night Decaf",
+    "artist": "FSM Team",
+    "style_tags": [
+      "warm_film"
+    ],
+    "bpm": 67,
+    "hook_start_sec": 7.0,
+    "file_path": "bgm_catalog/fsm_late_night_decaf.mp3",
+    "source_platform": "Free Stock Music (free-stock-music.com)",
+    "license": "CC BY 4.0 (FSM Team)",
+    "mood_desc": "慢速爵士 Lo-Fi · 适合晚间低因特调与静谧阅读角"
+  },
+  {
+    "id": "promo_you_got_jazz",
+    "title": "You Got Jazz",
+    "artist": "Diego Nava",
+    "style_tags": [
+      "flash_promo"
+    ],
+    "bpm": 112,
+    "hook_start_sec": 2.0,
+    "file_path": "bgm_catalog/mixkit_you_got_jazz.mp3",
+    "source_platform": "Mixkit (mixkit.co/free-stock-music)",
+    "license": "Mixkit Stock Music Free License (No Attribution Required)",
+    "mood_desc": "轻快都市 Jazz Funk · 适合双杯干杯与高能快切"
+  },
+  {
+    "id": "promo_upbeat_jazz",
+    "title": "Upbeat Jazz",
+    "artist": "Francisco Alvear",
+    "style_tags": [
+      "flash_promo"
+    ],
+    "bpm": 118,
+    "hook_start_sec": 1.5,
+    "file_path": "bgm_catalog/mixkit_upbeat_jazz.mp3",
+    "source_platform": "Mixkit (mixkit.co/free-stock-music)",
+    "license": "Mixkit Stock Music Free License (No Attribution Required)",
+    "mood_desc": "俏皮明快 Swing 节奏 · 适合第二杯半价与限时快闪"
+  },
+  {
+    "id": "promo_acid_trumpet",
+    "title": "Acid Trumpet",
+    "artist": "Kevin MacLeod",
+    "style_tags": [
+      "flash_promo"
+    ],
+    "bpm": 108,
+    "hook_start_sec": 3.0,
+    "file_path": "bgm_catalog/incompetech_acid_trumpet.mp3",
+    "source_platform": "Incompetech (incompetech.com)",
+    "license": "CC BY 4.0 (Kevin MacLeod)",
+    "mood_desc": "弱音小号与律动贝斯 · 适合外带杯街拍与潮流冰美式"
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "styles": {
+    "fresh_healing": {
+      "look": "Cool-neutral café daylight, oat cream backdrop, soft matcha greens, restrained natural contrast and a tactile editorial finish",
+      "lighting": "Use broad morning window light and a clean bounce so translucent ice and any visible drink layers remain distinct",
+      "tempo": "Quiet, unhurried pacing with gentle visual changes and natural settling at the end",
+      "roles": {
+        "hook": "Start close to the most immediately legible texture or highlight in the reference and reveal the unmistakable outline of the drink within the first second",
+        "detail": "Show only the visible surface, rim, ice or natural liquid layering in an intimate macro composition, with small physically plausible motion",
+        "scene": "Set the same drink on the reference café tabletop, letting clean window light and soft depth establish a quiet pause",
+        "cta": "Hold a centered hero composition, with still left and lower negative space for an offer added in post"
+      }
+    },
+    "warm_film": {
+      "look": "Afternoon café editorial in soft amber, oat and film brown with restrained grain, warm highlights and true drink color",
+      "lighting": "Use a warm oblique window key softened through linen, gentle shadows and golden reflections that never clip",
+      "tempo": "Slow observational rhythm with a gradual visual reveal and a stable finish",
+      "roles": {
+        "hook": "Begin with a sliver of reflected afternoon light on the rim and move toward a recognizable full silhouette",
+        "detail": "Track across one real tactile detail in the reference, using natural lens falloff and keeping the cup geometry intact",
+        "scene": "Reveal the café table and soft window depth as a believable seated customer would see them, with the same drink as the focal point",
+        "cta": "Settle into a warm, still product portrait with uncluttered type-safe space below the drink"
+      }
+    },
+    "flash_promo": {
+      "look": "A crisp café campaign in coffee cherry and cream, commercial clarity, clean subject separation and realistic product texture",
+      "lighting": "Use bright broad key light, crisp yet protected specular detail and clean bounced fill on the label",
+      "tempo": "Immediate visual hook, short controlled movements, clean stops, and a steady closing beat",
+      "roles": {
+        "hook": "Reveal the drink immediately in one small deliberate move and settle briskly onto a recognizable central outline",
+        "detail": "Isolate the most legible visible product detail with a punchy but controlled change in framing",
+        "scene": "Open to a bright café context while keeping the cup centered and the tabletop free of distracting props",
+        "cta": "Lock into a crisp product end frame and reserve quiet space for pricing or offer typography added later"
+      }
+    }
+  },
+  "cameras": {
+    "slow_push": "Slow straight push-in on a fixed front axis, maintaining cup proportions and a steady plane of focus",
+    "overhead_orbit": "A small controlled overhead arc, with a stable level horizon and no more than 20 degrees of rotation around the drink",
+    "handheld_follow": "Natural stabilized handheld follow on a short path, with subtle parallax, level verticals and no visible jitter",
+    "locked_macro": "Locked macro close-up on a tripod, with a steady axis; movement is limited to the drink and light already present"
+  },
+  "negative": [
+    "warped or breathing cup geometry",
+    "hopping or duplicated cup, rim or ice",
+    "changing label or logo geometry",
+    "new text, gibberish or watermarks",
+    "unexpected hands or props",
+    "reversed, hovering or morphing liquid",
+    "unmotivated flicker, jumps or focus hunting",
+    "oversaturated reflections and clipped glare"
+  ]
+}

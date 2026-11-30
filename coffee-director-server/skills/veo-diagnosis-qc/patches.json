@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "patches": {
+    "cup_distorted": {
+      "label": "杯身 / Logo 变形了",
+      "aliases": ["cup_deformed"],
+      "camera_movement": "locked_tripod",
+      "movement_reason": "A rock-steady tripod keeps the reference cup optically rigid while the liquid supplies the kinetic beat.",
+      "positive": [
+        "Lock the camera onto a rock-steady tripod macro position with zero lens breathing. Preserve rigid cup geometry, a fixed rim diameter, and static logo placement while the liquid carries the main motion."
+      ]
+    },
+    "too_static": {
+      "label": "液体 / 动作太慢太僵",
+      "aliases": ["motion_stiff"],
+      "camera_movement": "motivated_push_in",
+      "movement_reason": "A smooth motivated push-in follows the changing leading edge of the existing physical action.",
+      "positive": [
+        "Increase the kinetic energy of the existing action with visible gravity and decisive momentum. When the shot includes a pour, accelerate the liquid swirl and let existing ice shift slightly from buoyancy. Pair the action with a smooth motivated push-in along its path."
+      ]
+    },
+    "lighting_dull": {
+      "label": "光影不够透亮",
+      "aliases": ["lighting_flat"],
+      "lighting_spec": "Crisp directional backlight directly through the translucent parts of the existing drink, with a softly filled front, rich rim highlights, and natural roll-off in bright glass and foam. Preserve the established white balance, ingredient color, and light direction.",
+      "positive": [
+        "Introduce crisp directional backlighting straight through the translucent drink to ignite jewel-like liquid refraction, glowing ice edges where the reference has ice, sparkling surface condensation, and rich rim highlights."
+      ]
+    },
+    "change_angle": {
+      "label": "换一种镜头视角",
+      "aliases": ["alternate_angle"],
+      "rotate_to_unused_angle": true,
+      "positive": [
+        "Shoot from the newly assigned angle in the cinematography vocabulary while strictly preserving the exact eye-trace point, cup identity, and practical light direction. Follow the assigned entry and exit motion cues for a continuous edit."
+      ]
+    },
+    "transition_jarring": {
+      "label": "和前后镜头接得生硬",
+      "positive": [
+        "Emphasize smooth opening and closing motion continuity. Follow the assigned incoming movement direction in the first 0.5 seconds, keep the cup anchored to its established screen-space eye-trace point, and complete the assigned exit cue decisively in the final 0.6 seconds."
+      ]
+    }
+  }
+}

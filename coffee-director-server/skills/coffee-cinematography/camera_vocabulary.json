@@ -1,0 +1,51 @@
+{
+  "framing": {
+    "top_down_macro": "extreme macro framing around the rim, ice and point-of-contact",
+    "macro_100mm": "100 mm macro close-up with a shallow focus plane through the glass",
+    "medium_shallow": "medium environmental shot with shallow depth of field and enough room for the window or counter",
+    "hero_packshot": "medium-close hero packshot with the complete cup silhouette and a clean background",
+    "extraction_macro": "tight macro of the outlet and the landing point inside the hero cup",
+    "pour_close": "close-up showing the lip of the pouring vessel and the surface of the drink",
+    "service_medium": "medium service shot that retains the cup and the landing spot on the counter",
+    "impact_close": "tight product close-up with space for a fast approach into the landing point",
+    "two_cup_close": "medium close two-cup shot with the reference cup as the primary foreground anchor",
+    "pov_medium": "first-person medium shot holding the reference cup against a readable doorway and exterior"
+  },
+  "angles": {
+    "top_down_90": "directly overhead at 90 degrees with the cup rim parallel to the sensor",
+    "eye_level": "eye-level with the visible liquid line and perpendicular to the glass wall",
+    "low_oblique_45": "low 45-degree oblique side angle looking toward the extraction outlet and cup",
+    "high_oblique_30": "30-degree downward oblique angle looking into the cup",
+    "high_oblique_45": "45-degree downward oblique angle that separates the two cup rims",
+    "over_shoulder": "over the barista's shoulder at serving height",
+    "first_person_pov": "first-person point of view at natural walking height",
+    "eye_level_front": "eye-level straight-on front angle with verticals upright",
+    "eye_level_three_quarter": "eye-level three-quarter side angle retaining the visible face and mark",
+    "low_front": "low frontal angle just above the table with the cup's silhouette clear"
+  },
+  "movements": {
+    "overhead_micro_push": "one subtle overhead push toward the contact point, maintaining a fixed overhead orientation",
+    "locked_macro": "a locked macro composition with a stable focus plane and all visible motion supplied by the drink",
+    "handheld_gentle_follow": "one tiny stabilized handheld follow with natural breathing and a fixed horizon",
+    "slow_dolly_in": "one slow level dolly in toward the cup that ends in a settled hold",
+    "locked_tripod": "locked-off tripod with steady framing and fixed camera position",
+    "micro_arc_15": "one gradual 15-degree arc about the cup that preserves its front label and scale",
+    "crash_zoom_in": "one brisk controlled crash zoom toward the landing point that settles promptly with straight lens geometry",
+    "short_motivated_follow": "one brief lateral follow that tracks the primary cup through the point of contact",
+    "first_person_walk": "one forward stabilized tracking motion following the natural first-person pace",
+    "motivated_push_in": "one measured push-in toward the visible liquid motion with a stable focus target",
+    "rack_focus_bokeh": "stationary camera with one smooth focus pull from the reference subject into soft background bokeh"
+  },
+  "angle_cycle": [
+    "eye_level_front",
+    "eye_level_three_quarter",
+    "low_front",
+    "low_oblique_45",
+    "eye_level",
+    "high_oblique_30",
+    "high_oblique_45",
+    "top_down_90",
+    "over_shoulder",
+    "first_person_pov"
+  ]
+}

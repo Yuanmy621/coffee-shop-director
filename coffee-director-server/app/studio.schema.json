@@ -1,0 +1,2624 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Asset": {
+      "properties": {
+        "asset_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,90}$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "filename": {
+          "maxLength": 255,
+          "title": "Filename",
+          "type": "string"
+        },
+        "raw_url": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Raw Url",
+          "type": "string"
+        },
+        "normalized_url": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Normalized Url",
+          "type": "string"
+        },
+        "alternate_normalized_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Alternate Normalized Url"
+        },
+        "width": {
+          "default": 1080,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "default": 1920,
+          "title": "Height",
+          "type": "integer"
+        },
+        "dominant_palette": {
+          "items": {
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Dominant Palette",
+          "type": "array"
+        },
+        "cup_geometry": {
+          "maxLength": 1600,
+          "title": "Cup Geometry",
+          "type": "string"
+        },
+        "liquid_visual": {
+          "maxLength": 1600,
+          "title": "Liquid Visual",
+          "type": "string"
+        },
+        "lighting": {
+          "maxLength": 160,
+          "title": "Lighting",
+          "type": "string"
+        },
+        "eye_trace": {
+          "default": [
+            0.5,
+            0.46
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Eye Trace",
+          "type": "array"
+        },
+        "cup_geometry_confirmed": {
+          "default": false,
+          "title": "Cup Geometry Confirmed",
+          "type": "boolean"
+        },
+        "liquid_visual_confirmed": {
+          "default": false,
+          "title": "Liquid Visual Confirmed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "asset_id",
+        "filename",
+        "raw_url",
+        "normalized_url",
+        "dominant_palette",
+        "cup_geometry",
+        "liquid_visual",
+        "lighting"
+      ],
+      "title": "Asset",
+      "type": "object"
+    },
+    "AssetNormalizationResult": {
+      "properties": {
+        "assets": {
+          "items": {
+            "$ref": "#/$defs/Asset"
+          },
+          "title": "Assets",
+          "type": "array"
+        }
+      },
+      "required": [
+        "assets"
+      ],
+      "title": "AssetNormalizationResult",
+      "type": "object"
+    },
+    "AudioBridge": {
+      "properties": {
+        "type": {
+          "enum": [
+            "none",
+            "j_cut",
+            "l_cut",
+            "cut"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "sfx_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sfx Id"
+        },
+        "sfx_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sfx File"
+        },
+        "lead_sec": {
+          "maximum": 2,
+          "minimum": -2,
+          "title": "Lead Sec",
+          "type": "number"
+        },
+        "duration_sec": {
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Duration Sec",
+          "type": "number"
+        },
+        "gain_db": {
+          "maximum": 0,
+          "minimum": -60,
+          "title": "Gain Db",
+          "type": "number"
+        }
+      },
+      "required": [
+        "type",
+        "lead_sec",
+        "duration_sec",
+        "gain_db"
+      ],
+      "title": "AudioBridge",
+      "type": "object"
+    },
+    "AudioCatalogResult": {
+      "properties": {
+        "bgm_catalog": {
+          "items": {
+            "$ref": "#/$defs/BgmCatalogItem"
+          },
+          "title": "Bgm Catalog",
+          "type": "array"
+        },
+        "sfx_catalog": {
+          "items": {
+            "$ref": "#/$defs/SfxCatalogItem"
+          },
+          "title": "Sfx Catalog",
+          "type": "array"
+        }
+      },
+      "required": [
+        "bgm_catalog",
+        "sfx_catalog"
+      ],
+      "title": "AudioCatalogResult",
+      "type": "object"
+    },
+    "AudioSettings": {
+      "properties": {
+        "bgm_track_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bgm Track Id"
+        },
+        "bgm_hook_start_sec": {
+          "anyOf": [
+            {
+              "maximum": 3600,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bgm Hook Start Sec"
+        },
+        "bgm_volume": {
+          "default": 0.78,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Bgm Volume",
+          "type": "number"
+        },
+        "asmr_volume": {
+          "default": 0.45,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Asmr Volume",
+          "type": "number"
+        },
+        "enable_transition_sfx": {
+          "default": true,
+          "title": "Enable Transition Sfx",
+          "type": "boolean"
+        },
+        "show_end_card": {
+          "default": true,
+          "title": "Show End Card",
+          "type": "boolean"
+        },
+        "end_card_subtext": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Card Subtext"
+        }
+      },
+      "title": "AudioSettings",
+      "type": "object"
+    },
+    "BgmCatalogItem": {
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9_-]{1,90}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "file_path": {
+          "title": "File Path",
+          "type": "string"
+        },
+        "file_exists": {
+          "title": "File Exists",
+          "type": "boolean"
+        },
+        "original_file_exists": {
+          "title": "Original File Exists",
+          "type": "boolean"
+        },
+        "is_placeholder": {
+          "title": "Is Placeholder",
+          "type": "boolean"
+        },
+        "availability": {
+          "enum": [
+            "original",
+            "placeholder",
+            "missing"
+          ],
+          "title": "Availability",
+          "type": "string"
+        },
+        "preview_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Preview Url"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Url"
+        },
+        "attribution": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Attribution"
+        },
+        "display_title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Display Title"
+        },
+        "display_artist": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Display Artist"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "artist": {
+          "title": "Artist",
+          "type": "string"
+        },
+        "style_tags": {
+          "items": {
+            "enum": [
+              "fresh_healing",
+              "warm_film",
+              "flash_promo"
+            ],
+            "type": "string"
+          },
+          "title": "Style Tags",
+          "type": "array"
+        },
+        "bpm": {
+          "exclusiveMinimum": 0,
+          "title": "Bpm",
+          "type": "number"
+        },
+        "hook_start_sec": {
+          "minimum": 0,
+          "title": "Hook Start Sec",
+          "type": "number"
+        },
+        "source_platform": {
+          "title": "Source Platform",
+          "type": "string"
+        },
+        "license": {
+          "title": "License",
+          "type": "string"
+        },
+        "mood_desc": {
+          "title": "Mood Desc",
+          "type": "string"
+        },
+        "beat_anchor_sec": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Beat Anchor Sec"
+        },
+        "source_bpm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Bpm"
+        },
+        "source_beats_per_bar": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Beats Per Bar"
+        },
+        "license_notice": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "License Notice"
+        }
+      },
+      "required": [
+        "id",
+        "file_path",
+        "file_exists",
+        "original_file_exists",
+        "is_placeholder",
+        "availability",
+        "preview_url",
+        "url",
+        "attribution",
+        "display_title",
+        "display_artist",
+        "title",
+        "artist",
+        "style_tags",
+        "bpm",
+        "hook_start_sec",
+        "source_platform",
+        "license",
+        "mood_desc"
+      ],
+      "title": "BgmCatalogItem",
+      "type": "object"
+    },
+    "ExportJob": {
+      "properties": {
+        "job_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,90}$",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "status": {
+          "default": "queued",
+          "enum": [
+            "queued",
+            "rendering",
+            "ready",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "stage": {
+          "default": "queued",
+          "title": "Stage",
+          "type": "string"
+        },
+        "progress": {
+          "default": 0,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Progress",
+          "type": "integer"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "video_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Video Url"
+        },
+        "duration_sec": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Sec"
+        },
+        "sources": {
+          "items": {
+            "enum": [
+              "flow_bridge",
+              "flow_playwright",
+              "mock",
+              "veo_api"
+            ],
+            "type": "string"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "music_credit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Music Credit"
+        },
+        "social_copy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SocialCopy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id"
+      ],
+      "title": "ExportJob",
+      "type": "object"
+    },
+    "EyeTraceRule": {
+      "properties": {
+        "subject": {
+          "title": "Subject",
+          "type": "string"
+        },
+        "max_center_distance": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Max Center Distance",
+          "type": "number"
+        },
+        "continuity_cue": {
+          "title": "Continuity Cue",
+          "type": "string"
+        },
+        "lock_to_incoming": {
+          "default": false,
+          "title": "Lock To Incoming",
+          "type": "boolean"
+        },
+        "distance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Distance"
+        },
+        "matched": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Matched"
+        }
+      },
+      "required": [
+        "subject",
+        "max_center_distance",
+        "continuity_cue"
+      ],
+      "title": "EyeTraceRule",
+      "type": "object"
+    },
+    "GenerateResult": {
+      "properties": {
+        "runner_mode": {
+          "enum": [
+            "flow_bridge",
+            "flow_playwright",
+            "mock"
+          ],
+          "title": "Runner Mode",
+          "type": "string"
+        },
+        "shot": {
+          "$ref": "#/$defs/Shot"
+        },
+        "shoot_package": {
+          "$ref": "#/$defs/ShootPackage"
+        }
+      },
+      "required": [
+        "runner_mode",
+        "shot",
+        "shoot_package"
+      ],
+      "title": "GenerateResult",
+      "type": "object"
+    },
+    "Project": {
+      "properties": {
+        "product_name": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Product Name",
+          "type": "string"
+        },
+        "selling_points": {
+          "items": {
+            "maxLength": 160,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Selling Points",
+          "type": "array"
+        },
+        "promo_cta": {
+          "default": "",
+          "maxLength": 160,
+          "title": "Promo Cta",
+          "type": "string"
+        },
+        "style": {
+          "default": "fresh_healing",
+          "enum": [
+            "fresh_healing",
+            "warm_film",
+            "flash_promo"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "target_duration_sec": {
+          "default": 20,
+          "maximum": 30,
+          "minimum": 15,
+          "title": "Target Duration Sec",
+          "type": "number"
+        },
+        "store_vibe": {
+          "anyOf": [
+            {
+              "maxLength": 1600,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Store Vibe"
+        },
+        "cup_geometry": {
+          "anyOf": [
+            {
+              "maxLength": 1600,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cup Geometry"
+        },
+        "liquid_visual": {
+          "anyOf": [
+            {
+              "maxLength": 1600,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Liquid Visual"
+        },
+        "project_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,90}$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "runner_mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "flow_bridge",
+                "flow_playwright",
+                "mock"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Runner Mode"
+        },
+        "assets": {
+          "items": {
+            "$ref": "#/$defs/Asset"
+          },
+          "maxItems": 40,
+          "title": "Assets",
+          "type": "array"
+        },
+        "shots": {
+          "items": {
+            "$ref": "#/$defs/Shot"
+          },
+          "maxItems": 4,
+          "title": "Shots",
+          "type": "array"
+        },
+        "transitions": {
+          "items": {
+            "$ref": "#/$defs/Transition"
+          },
+          "maxItems": 3,
+          "title": "Transitions",
+          "type": "array"
+        },
+        "audio": {
+          "$ref": "#/$defs/AudioSettings"
+        },
+        "export_jobs": {
+          "items": {
+            "$ref": "#/$defs/ExportJob"
+          },
+          "maxItems": 20,
+          "title": "Export Jobs",
+          "type": "array"
+        },
+        "state_version": {
+          "default": 0,
+          "minimum": 0,
+          "title": "State Version",
+          "type": "integer"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "product_name",
+        "project_id"
+      ],
+      "title": "Project",
+      "type": "object"
+    },
+    "ProjectCreate": {
+      "additionalProperties": false,
+      "properties": {
+        "product_name": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Product Name",
+          "type": "string"
+        },
+        "selling_points": {
+          "items": {
+            "maxLength": 160,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Selling Points",
+          "type": "array"
+        },
+        "promo_cta": {
+          "default": "",
+          "maxLength": 160,
+          "title": "Promo Cta",
+          "type": "string"
+        },
+        "style": {
+          "default": "fresh_healing",
+          "enum": [
+            "fresh_healing",
+            "warm_film",
+            "flash_promo"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "target_duration_sec": {
+          "default": 20,
+          "maximum": 30,
+          "minimum": 15,
+          "title": "Target Duration Sec",
+          "type": "number"
+        },
+        "store_vibe": {
+          "anyOf": [
+            {
+              "maxLength": 1600,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Store Vibe"
+        },
+        "cup_geometry": {
+          "anyOf": [
+            {
+              "maxLength": 1600,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cup Geometry"
+        },
+        "liquid_visual": {
+          "anyOf": [
+            {
+              "maxLength": 1600,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Liquid Visual"
+        },
+        "runner_mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "flow_bridge",
+                "flow_playwright",
+                "mock"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Runner Mode"
+        }
+      },
+      "required": [
+        "product_name"
+      ],
+      "title": "ProjectCreate",
+      "type": "object"
+    },
+    "SfxCatalogItem": {
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9_-]{1,90}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "file_path": {
+          "title": "File Path",
+          "type": "string"
+        },
+        "file_exists": {
+          "title": "File Exists",
+          "type": "boolean"
+        },
+        "original_file_exists": {
+          "title": "Original File Exists",
+          "type": "boolean"
+        },
+        "is_placeholder": {
+          "title": "Is Placeholder",
+          "type": "boolean"
+        },
+        "availability": {
+          "enum": [
+            "original",
+            "placeholder",
+            "missing"
+          ],
+          "title": "Availability",
+          "type": "string"
+        },
+        "preview_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Preview Url"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Url"
+        },
+        "attribution": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Attribution"
+        },
+        "display_title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Display Title"
+        },
+        "display_artist": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Display Artist"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "asmr",
+            "transition",
+            "ambience"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "default_gain": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Default Gain",
+          "type": "number"
+        },
+        "j_cut_lead_sec": {
+          "maximum": 2,
+          "minimum": 0,
+          "title": "J Cut Lead Sec",
+          "type": "number"
+        },
+        "recommended_for": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Recommended For",
+          "type": "array"
+        },
+        "download_guide": {
+          "title": "Download Guide",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "file_path",
+        "file_exists",
+        "original_file_exists",
+        "is_placeholder",
+        "availability",
+        "preview_url",
+        "url",
+        "attribution",
+        "display_title",
+        "display_artist",
+        "name",
+        "category",
+        "default_gain",
+        "j_cut_lead_sec",
+        "recommended_for",
+        "download_guide"
+      ],
+      "title": "SfxCatalogItem",
+      "type": "object"
+    },
+    "ShootPackage": {
+      "properties": {
+        "project_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,90}$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "shot_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,90}$",
+          "title": "Shot Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "generation_mode": {
+          "enum": [
+            "image_to_video",
+            "first_last_frame"
+          ],
+          "title": "Generation Mode",
+          "type": "string"
+        },
+        "reference_asset_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Asset Id"
+        },
+        "end_reference_asset_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Reference Asset Id"
+        },
+        "first_frame_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "First Frame Url"
+        },
+        "last_frame_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Frame Url"
+        },
+        "compiled_veo_prompt": {
+          "title": "Compiled Veo Prompt",
+          "type": "string"
+        },
+        "recommended_clip_sec": {
+          "enum": [
+            4,
+            6
+          ],
+          "title": "Recommended Clip Sec",
+          "type": "integer"
+        },
+        "target_filename": {
+          "title": "Target Filename",
+          "type": "string"
+        },
+        "provider": {
+          "enum": [
+            "flow_bridge",
+            "flow_playwright",
+            "mock"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "aspect_ratio": {
+          "const": "9:16",
+          "default": "9:16",
+          "title": "Aspect Ratio",
+          "type": "string"
+        },
+        "model": {
+          "default": "Veo 3.1",
+          "title": "Model",
+          "type": "string"
+        },
+        "camera_angle": {
+          "default": "",
+          "title": "Camera Angle",
+          "type": "string"
+        },
+        "camera_movement": {
+          "default": "",
+          "title": "Camera Movement",
+          "type": "string"
+        },
+        "director_intent": {
+          "default": "",
+          "title": "Director Intent",
+          "type": "string"
+        },
+        "diagnosis": {
+          "anyOf": [
+            {
+              "enum": [
+                "cup_distorted",
+                "too_static",
+                "lighting_dull",
+                "change_angle",
+                "transition_jarring"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Diagnosis"
+        },
+        "requested_at": {
+          "format": "date-time",
+          "title": "Requested At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project_id",
+        "shot_id",
+        "revision",
+        "generation_mode",
+        "compiled_veo_prompt",
+        "recommended_clip_sec",
+        "target_filename",
+        "provider"
+      ],
+      "title": "ShootPackage",
+      "type": "object"
+    },
+    "Shot": {
+      "properties": {
+        "shot_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,90}$",
+          "title": "Shot Id",
+          "type": "string"
+        },
+        "order": {
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Order",
+          "type": "integer"
+        },
+        "role": {
+          "enum": [
+            "hook",
+            "detail",
+            "scene",
+            "cta"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 160,
+          "title": "Title",
+          "type": "string"
+        },
+        "scene_location": {
+          "maxLength": 1600,
+          "title": "Scene Location",
+          "type": "string"
+        },
+        "duration_sec": {
+          "exclusiveMinimum": 0,
+          "maximum": 30,
+          "title": "Duration Sec",
+          "type": "number"
+        },
+        "framing": {
+          "title": "Framing",
+          "type": "string"
+        },
+        "camera_angle": {
+          "title": "Camera Angle",
+          "type": "string"
+        },
+        "camera_movement": {
+          "title": "Camera Movement",
+          "type": "string"
+        },
+        "movement_reason": {
+          "maxLength": 1600,
+          "title": "Movement Reason",
+          "type": "string"
+        },
+        "eye_trace_entry": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Eye Trace Entry",
+          "type": "array"
+        },
+        "eye_trace_exit": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Eye Trace Exit",
+          "type": "array"
+        },
+        "generation_mode": {
+          "default": "image_to_video",
+          "enum": [
+            "image_to_video",
+            "first_last_frame"
+          ],
+          "title": "Generation Mode",
+          "type": "string"
+        },
+        "reference_asset_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Asset Id"
+        },
+        "end_reference_asset_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Reference Asset Id"
+        },
+        "first_frame_ref": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "First Frame Ref"
+        },
+        "last_frame_ref": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Frame Ref"
+        },
+        "asmr_cue": {
+          "default": "",
+          "maxLength": 1600,
+          "title": "Asmr Cue",
+          "type": "string"
+        },
+        "sfx_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sfx Id"
+        },
+        "beat_aligned_duration_sec": {
+          "exclusiveMinimum": 0,
+          "maximum": 30,
+          "title": "Beat Aligned Duration Sec",
+          "type": "number"
+        },
+        "transition_preset": {
+          "anyOf": [
+            {
+              "enum": [
+                "match_on_action",
+                "defocus_bokeh",
+                "whip_pan_right",
+                "clean_hard_cut",
+                "first_last_frame",
+                "passing_wipe",
+                "speed_ramp",
+                "beat_hard_cut",
+                "eye_trace_hard_cut",
+                "settled_hero_cut"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transition Preset"
+        },
+        "ambience_cue": {
+          "maxLength": 1600,
+          "title": "Ambience Cue",
+          "type": "string"
+        },
+        "pre_action_pose": {
+          "default": "",
+          "maxLength": 1600,
+          "title": "Pre Action Pose",
+          "type": "string"
+        },
+        "visual_hook_cue": {
+          "default": "",
+          "maxLength": 1600,
+          "title": "Visual Hook Cue",
+          "type": "string"
+        },
+        "primary_action": {
+          "maxLength": 1600,
+          "title": "Primary Action",
+          "type": "string"
+        },
+        "secondary_ambient_motion": {
+          "maxLength": 1600,
+          "title": "Secondary Ambient Motion",
+          "type": "string"
+        },
+        "background_elements": {
+          "maxLength": 1600,
+          "title": "Background Elements",
+          "type": "string"
+        },
+        "lighting_spec": {
+          "maxLength": 1600,
+          "title": "Lighting Spec",
+          "type": "string"
+        },
+        "color_mood": {
+          "maxLength": 1600,
+          "title": "Color Mood",
+          "type": "string"
+        },
+        "transition_entry_cue": {
+          "default": "",
+          "maxLength": 1600,
+          "title": "Transition Entry Cue",
+          "type": "string"
+        },
+        "transition_exit_cue": {
+          "default": "",
+          "maxLength": 1600,
+          "title": "Transition Exit Cue",
+          "type": "string"
+        },
+        "compiled_keyframe_prompt": {
+          "default": "",
+          "title": "Compiled Keyframe Prompt",
+          "type": "string"
+        },
+        "compiled_veo_prompt": {
+          "default": "",
+          "title": "Compiled Veo Prompt",
+          "type": "string"
+        },
+        "director_intent": {
+          "default": "",
+          "maxLength": 1600,
+          "title": "Director Intent",
+          "type": "string"
+        },
+        "merchant_notes": {
+          "items": {
+            "maxLength": 1600,
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Merchant Notes",
+          "type": "array"
+        },
+        "diagnosis": {
+          "anyOf": [
+            {
+              "enum": [
+                "cup_distorted",
+                "too_static",
+                "lighting_dull",
+                "change_angle",
+                "transition_jarring"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Diagnosis"
+        },
+        "positive_patches": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Positive Patches",
+          "type": "array"
+        },
+        "revision_history": {
+          "items": {
+            "$ref": "#/$defs/ShotRevision"
+          },
+          "title": "Revision History",
+          "type": "array"
+        },
+        "active_revision": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Active Revision"
+        },
+        "pending_shoot": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ShootPackage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "video_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Video Url"
+        },
+        "actual_duration_sec": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actual Duration Sec"
+        },
+        "status": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "generating",
+            "ready",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "progress": {
+          "default": 0,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Progress",
+          "type": "integer"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        }
+      },
+      "required": [
+        "shot_id",
+        "order",
+        "role",
+        "title",
+        "scene_location",
+        "duration_sec",
+        "framing",
+        "camera_angle",
+        "camera_movement",
+        "movement_reason",
+        "eye_trace_entry",
+        "eye_trace_exit",
+        "ambience_cue",
+        "primary_action",
+        "secondary_ambient_motion",
+        "background_elements",
+        "lighting_spec",
+        "color_mood"
+      ],
+      "title": "Shot",
+      "type": "object"
+    },
+    "ShotPatch": {
+      "additionalProperties": false,
+      "properties": {
+        "asmr_cue": {
+          "anyOf": [
+            {
+              "maxLength": 1600,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asmr Cue"
+        },
+        "sfx_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sfx Id"
+        },
+        "transition_preset": {
+          "anyOf": [
+            {
+              "enum": [
+                "match_on_action",
+                "defocus_bokeh",
+                "whip_pan_right",
+                "clean_hard_cut",
+                "first_last_frame",
+                "passing_wipe",
+                "speed_ramp",
+                "beat_hard_cut",
+                "eye_trace_hard_cut",
+                "settled_hero_cut"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transition Preset"
+        },
+        "camera_movement": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Camera Movement"
+        },
+        "camera_angle": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Camera Angle"
+        },
+        "camera_preset": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Camera Preset"
+        },
+        "order": {
+          "anyOf": [
+            {
+              "maximum": 4,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Order"
+        },
+        "duration_sec": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 30,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Sec"
+        },
+        "reference_asset_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Asset Id"
+        },
+        "end_reference_asset_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Reference Asset Id"
+        },
+        "director_intent": {
+          "anyOf": [
+            {
+              "maxLength": 1600,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Director Intent"
+        },
+        "instruction": {
+          "anyOf": [
+            {
+              "maxLength": 800,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instruction"
+        },
+        "active_revision": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Active Revision"
+        },
+        "compiled_veo_prompt": {
+          "anyOf": [
+            {
+              "maxLength": 15000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Compiled Veo Prompt"
+        }
+      },
+      "title": "ShotPatch",
+      "type": "object"
+    },
+    "ShotRevision": {
+      "properties": {
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "video_url": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Video Url",
+          "type": "string"
+        },
+        "actual_duration_sec": {
+          "exclusiveMinimum": 0,
+          "title": "Actual Duration Sec",
+          "type": "number"
+        },
+        "provider": {
+          "enum": [
+            "flow_bridge",
+            "flow_playwright",
+            "mock",
+            "veo_api"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "reference_asset_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Asset Id"
+        },
+        "end_reference_asset_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Reference Asset Id"
+        },
+        "first_frame_ref": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "First Frame Ref"
+        },
+        "last_frame_ref": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Frame Ref"
+        },
+        "generation_mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "image_to_video",
+                "first_last_frame"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generation Mode"
+        },
+        "compiled_veo_prompt": {
+          "title": "Compiled Veo Prompt",
+          "type": "string"
+        },
+        "camera_angle": {
+          "default": "",
+          "title": "Camera Angle",
+          "type": "string"
+        },
+        "camera_movement": {
+          "default": "",
+          "title": "Camera Movement",
+          "type": "string"
+        },
+        "director_intent": {
+          "default": "",
+          "title": "Director Intent",
+          "type": "string"
+        },
+        "diagnosis": {
+          "anyOf": [
+            {
+              "enum": [
+                "cup_distorted",
+                "too_static",
+                "lighting_dull",
+                "change_angle",
+                "transition_jarring"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Diagnosis"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "video_url",
+        "actual_duration_sec",
+        "provider",
+        "compiled_veo_prompt"
+      ],
+      "title": "ShotRevision",
+      "type": "object"
+    },
+    "SocialCopy": {
+      "properties": {
+        "titles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Titles",
+          "type": "array"
+        },
+        "body": {
+          "title": "Body",
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "titles",
+        "body",
+        "tags"
+      ],
+      "title": "SocialCopy",
+      "type": "object"
+    },
+    "SpeedRamp": {
+      "properties": {
+        "before_sec": {
+          "exclusiveMinimum": 0,
+          "maximum": 2,
+          "title": "Before Sec",
+          "type": "number"
+        },
+        "after_sec": {
+          "exclusiveMinimum": 0,
+          "maximum": 2,
+          "title": "After Sec",
+          "type": "number"
+        },
+        "peak_rate": {
+          "exclusiveMinimum": 1,
+          "maximum": 3,
+          "title": "Peak Rate",
+          "type": "number"
+        }
+      },
+      "required": [
+        "before_sec",
+        "after_sec",
+        "peak_rate"
+      ],
+      "title": "SpeedRamp",
+      "type": "object"
+    },
+    "StoryboardResult": {
+      "properties": {
+        "shots": {
+          "items": {
+            "$ref": "#/$defs/Shot"
+          },
+          "title": "Shots",
+          "type": "array"
+        },
+        "transitions": {
+          "items": {
+            "$ref": "#/$defs/Transition"
+          },
+          "title": "Transitions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "shots",
+        "transitions"
+      ],
+      "title": "StoryboardResult",
+      "type": "object"
+    },
+    "StudioShotSeed": {
+      "properties": {
+        "shot_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,90}$",
+          "title": "Shot Id",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "hook",
+            "detail",
+            "scene",
+            "cta"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "order": {
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Order",
+          "type": "integer"
+        },
+        "duration_sec": {
+          "exclusiveMinimum": 0,
+          "maximum": 30,
+          "title": "Duration Sec",
+          "type": "number"
+        },
+        "reference_asset_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Asset Id"
+        },
+        "asmr_cue": {
+          "anyOf": [
+            {
+              "maxLength": 1600,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asmr Cue"
+        },
+        "sfx_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sfx Id"
+        },
+        "transition_preset": {
+          "anyOf": [
+            {
+              "enum": [
+                "match_on_action",
+                "defocus_bokeh",
+                "whip_pan_right",
+                "clean_hard_cut",
+                "first_last_frame",
+                "passing_wipe",
+                "speed_ramp",
+                "beat_hard_cut",
+                "eye_trace_hard_cut",
+                "settled_hero_cut"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transition Preset"
+        },
+        "camera_preset": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Camera Preset"
+        },
+        "director_intent": {
+          "default": "",
+          "maxLength": 1600,
+          "title": "Director Intent",
+          "type": "string"
+        },
+        "compiled_veo_prompt": {
+          "anyOf": [
+            {
+              "maxLength": 15000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Compiled Veo Prompt"
+        },
+        "video_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Video Url"
+        },
+        "actual_duration_sec": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actual Duration Sec"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "enum": [
+                "flow_bridge",
+                "flow_playwright",
+                "mock",
+                "veo_api"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "active_revision": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Active Revision"
+        }
+      },
+      "required": [
+        "shot_id",
+        "role",
+        "order",
+        "duration_sec"
+      ],
+      "title": "StudioShotSeed",
+      "type": "object"
+    },
+    "StudioSync": {
+      "properties": {
+        "product_name": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Product Name",
+          "type": "string"
+        },
+        "selling_points": {
+          "items": {
+            "maxLength": 160,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Selling Points",
+          "type": "array"
+        },
+        "promo_cta": {
+          "default": "",
+          "maxLength": 160,
+          "title": "Promo Cta",
+          "type": "string"
+        },
+        "style": {
+          "default": "fresh_healing",
+          "enum": [
+            "fresh_healing",
+            "warm_film",
+            "flash_promo"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "target_duration_sec": {
+          "default": 20,
+          "maximum": 30,
+          "minimum": 15,
+          "title": "Target Duration Sec",
+          "type": "number"
+        },
+        "store_vibe": {
+          "anyOf": [
+            {
+              "maxLength": 1600,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Store Vibe"
+        },
+        "cup_geometry": {
+          "anyOf": [
+            {
+              "maxLength": 1600,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cup Geometry"
+        },
+        "liquid_visual": {
+          "anyOf": [
+            {
+              "maxLength": 1600,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Liquid Visual"
+        },
+        "assets": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Asset"
+              },
+              "maxItems": 40,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Assets"
+        },
+        "shots": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/StudioShotSeed"
+              },
+              "maxItems": 4,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shots"
+        },
+        "audio": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AudioSettings"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "product_name"
+      ],
+      "title": "StudioSync",
+      "type": "object"
+    },
+    "Transition": {
+      "properties": {
+        "from_shot_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,90}$",
+          "title": "From Shot Id",
+          "type": "string"
+        },
+        "to_shot_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,90}$",
+          "title": "To Shot Id",
+          "type": "string"
+        },
+        "preset": {
+          "pattern": "^[A-Za-z0-9_-]{1,90}$",
+          "title": "Preset",
+          "type": "string"
+        },
+        "visual": {
+          "$ref": "#/$defs/VisualTransition"
+        },
+        "audio_bridge": {
+          "$ref": "#/$defs/AudioBridge"
+        },
+        "eye_trace": {
+          "$ref": "#/$defs/EyeTraceRule"
+        },
+        "exit_cue": {
+          "title": "Exit Cue",
+          "type": "string"
+        },
+        "entry_cue": {
+          "default": "",
+          "title": "Entry Cue",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from_shot_id",
+        "to_shot_id",
+        "preset",
+        "visual",
+        "audio_bridge",
+        "eye_trace",
+        "exit_cue"
+      ],
+      "title": "Transition",
+      "type": "object"
+    },
+    "TransitionBlur": {
+      "properties": {
+        "filter": {
+          "title": "Filter",
+          "type": "string"
+        },
+        "axis": {
+          "anyOf": [
+            {
+              "enum": [
+                "horizontal",
+                "vertical"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Axis"
+        },
+        "before_sec": {
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Before Sec",
+          "type": "number"
+        },
+        "after_sec": {
+          "maximum": 2,
+          "minimum": 0,
+          "title": "After Sec",
+          "type": "number"
+        }
+      },
+      "required": [
+        "filter",
+        "before_sec",
+        "after_sec"
+      ],
+      "title": "TransitionBlur",
+      "type": "object"
+    },
+    "VisualTransition": {
+      "properties": {
+        "type": {
+          "enum": [
+            "none_hard_cut",
+            "defocus_bokeh",
+            "first_last_frame",
+            "passing_wipe",
+            "whip_pan_blur",
+            "whip_pan_blur_0.22s",
+            "speed_ramp"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "duration_sec": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Duration Sec",
+          "type": "number"
+        },
+        "xfade": {
+          "anyOf": [
+            {
+              "enum": [
+                "fade",
+                "slideleft",
+                "wipeleft"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Xfade"
+        },
+        "blur": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TransitionBlur"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "requires_last_frame": {
+          "default": false,
+          "title": "Requires Last Frame",
+          "type": "boolean"
+        },
+        "speed_ramp": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpeedRamp"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "beat_sync": {
+          "default": false,
+          "title": "Beat Sync",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "duration_sec"
+      ],
+      "title": "VisualTransition",
+      "type": "object"
+    }
+  },
+  "title": "Coffee Shop Director project API"
+}

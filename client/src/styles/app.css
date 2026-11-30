@@ -1,0 +1,44 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@layer base {
+  html, body, #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  body {
+    color: var(--ink-primary);
+    background: var(--surface-canvas);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled { cursor: default; }
+  button:focus-visible, [role="button"]:focus-visible, a:focus-visible, :where(input, textarea, select):focus-visible {
+    outline: 2px solid var(--accent-active);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    color: var(--ink-primary);
+    background: color-mix(in srgb, var(--accent-active) 18%, transparent);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.18) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { transition: none; }
+}
