@@ -1,45 +1,59 @@
 {
-  "version": 2,
+  "version": 3,
   "patches": {
     "cup_distorted": {
       "label": "杯身 / Logo 变形了",
-      "aliases": ["cup_deformed"],
+      "aliases": [
+        "cup_deformed"
+      ],
       "camera_movement": "locked_tripod",
-      "movement_reason": "A rock-steady tripod keeps the reference cup optically rigid while the liquid supplies the kinetic beat.",
+      "movement_reason": "A fixed tripod macro keeps cup walls rigid and lets the liquid supply the visible motion.",
       "positive": [
-        "Lock the camera onto a rock-steady tripod macro position with zero lens breathing. Preserve rigid cup geometry, a fixed rim diameter, and static logo placement while the liquid carries the main motion."
+        "Lock the camera on a fixed tripod with a stable focus plane. Keep the cup walls optically rigid, the rim diameter constant, the lid fitted and the original mark fixed. Concentrate the physical motion inside the cup, following the fluid and any existing ice."
       ]
     },
     "too_static": {
       "label": "液体 / 动作太慢太僵",
-      "aliases": ["motion_stiff"],
+      "aliases": [
+        "motion_stiff"
+      ],
       "camera_movement": "motivated_push_in",
       "movement_reason": "A smooth motivated push-in follows the changing leading edge of the existing physical action.",
       "positive": [
-        "Increase the kinetic energy of the existing action with visible gravity and decisive momentum. When the shot includes a pour, accelerate the liquid swirl and let existing ice shift slightly from buoyancy. Pair the action with a smooth motivated push-in along its path."
+        "Give the existing movement a decisive leading edge and continuous momentum. When liquid is already in motion, let gravity drive the stream and buoyancy lift any visible ice in a small natural response. Follow the leading edge with one restrained push-in."
       ]
     },
     "lighting_dull": {
       "label": "光影不够透亮",
-      "aliases": ["lighting_flat"],
-      "lighting_spec": "Crisp directional backlight directly through the translucent parts of the existing drink, with a softly filled front, rich rim highlights, and natural roll-off in bright glass and foam. Preserve the established white balance, ingredient color, and light direction.",
+      "aliases": [
+        "lighting_flat"
+      ],
+      "lighting_spec": "Directional transmitted backlight through the beverage with soft frontal fill, specular rim definition, and fine caustics along any existing ice while preserving the reference color",
       "positive": [
-        "Introduce crisp directional backlighting straight through the translucent drink to ignite jewel-like liquid refraction, glowing ice edges where the reference has ice, sparkling surface condensation, and rich rim highlights."
+        "Send directional backlight through the liquid to reveal its natural translucence and create crisp caustics along existing ice facets. Balance it with soft frontal fill and a continuous highlight along the cup rim."
       ]
     },
     "change_angle": {
       "label": "换一种镜头视角",
-      "aliases": ["alternate_angle"],
+      "aliases": [
+        "alternate_angle"
+      ],
       "rotate_to_unused_angle": true,
       "positive": [
-        "Shoot from the newly assigned angle in the cinematography vocabulary while strictly preserving the exact eye-trace point, cup identity, and practical light direction. Follow the assigned entry and exit motion cues for a continuous edit."
+        "Use the assigned alternate camera angle, keeping the lead cup's eye-trace anchor, original proportions, and light direction fixed. Maintain the preceding motion direction on entry and carry the assigned exit momentum through the last frame."
       ]
     },
     "transition_jarring": {
       "label": "和前后镜头接得生硬",
       "positive": [
-        "Emphasize smooth opening and closing motion continuity. Follow the assigned incoming movement direction in the first 0.5 seconds, keep the cup anchored to its established screen-space eye-trace point, and complete the assigned exit cue decisively in the final 0.6 seconds."
+        "Carry the incoming motion direction and speed through the first 0.5 seconds. Keep the cup near the center at the assigned eye-trace anchor. Sustain the assigned exit momentum through the final 0.6 seconds."
       ]
+    },
+    "morph_abrupt": {
+      "id": "morph_abrupt",
+      "label": "液体化境过渡太生硬",
+      "applicable_styles": ["nature_morph"],
+      "instruction": "Slow down the mid-shot organic evolution so flowing liquid ribbons gradually stretch into terrain contours and mist over the middle three seconds, keeping continuous clockwise momentum and unified directional lighting from opening frame to closing frame."
     }
   }
 }

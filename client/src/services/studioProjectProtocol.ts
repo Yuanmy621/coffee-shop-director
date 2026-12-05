@@ -1,5 +1,6 @@
 import type {
-  AssetItem, AudioCatalog, CameraPreset, ClipResult, DiagnosisId, Provider, RunnerProvider, ShotItem, ShotRevision,
+  AssetItem, AssetProfile, AudioCatalog, CameraPreset, ClipResult, DiagnosisId, KeyframeQCReport, MorphFramePackage, MorphPairQC,
+  Provider, RunnerProvider, ShotItem, ShotRevision,
   StudioBrief, StudioFlowPackage, StudioJob, StudioProject, StudioStyle, StudioTransition,
 } from "@/types/studio";
 
@@ -7,7 +8,7 @@ export const backendOrigin = (import.meta.env.VITE_API_ORIGIN || "").replace(/\/
 
 export type RunnerMode = "flow_bridge" | "flow_playwright" | "mock";
 type MediaSource = RunnerMode | "veo_api";
-type DiagnosisTag = "cup_distorted" | "too_static" | "lighting_dull" | "change_angle" | "transition_jarring";
+type DiagnosisTag = "cup_distorted" | "too_static" | "lighting_dull" | "change_angle" | "transition_jarring" | "morph_abrupt";
 
 export interface ServerAsset {
   asset_id: string;
@@ -24,9 +25,39 @@ export interface ServerAsset {
   eye_trace: [number, number];
   cup_geometry_confirmed: boolean;
   liquid_visual_confirmed: boolean;
+  original_url?: string | null;
+  cutout_url?: string | null;
+  mask_url?: string | null;
+  dominant_lab?: AssetItem["dominantLab"];
+  bbox?: AssetItem["bbox"];
+  centroid?: AssetItem["centroid"];
+  cup_aspect_ratio?: number | null;
+  cutout_engine?: AssetItem["cutoutEngine"];
+  quality_warnings?: string[];
+  quality_report?: {
+    width: number; height: number; short_edge: number; laplacian_variance: number; mean_brightness: number; warnings: string[];
+  } | null;
+  asset_profile?: ServerAssetProfile | null;
+}
+
+interface ServerAssetProfile {
+  asset_id: string;
+  camera_angle: AssetProfile["cameraAngle"];
+  drink_state: AssetProfile["drinkState"];
+  has_visible_logo: boolean;
+  classification_source?: AssetProfile["classificationSource"];
+  cup_geometry: string;
+  liquid_visual: string;
+  dominant_palette: string[];
+  dominant_lab: NonNullable<AssetItem["dominantLab"]>;
+  original_url: string;
+  cutout_url?: string | null;
+  mask_url?: string | null;
+  quality_warnings: string[];
 }
 
 interface ServerRevision {
+  render_effect?: ShotRevision["renderEffect"];
   revision: number;
   video_url: string;
   actual_duration_sec: number;
@@ -39,6 +70,21 @@ interface ServerRevision {
   created_at: string;
 }
 
+interface ServerMorphFramePackage {
+  keyframe_id: MorphFramePackage["keyframeId"];
+  reference_keyframe_id?: MorphFramePackage["referenceKeyframeId"];
+  reference_images: string[];
+  compiled_keyframe_prompt: string;
+  preview_fallback_url?: string | null;
+  dominant_palette: string[];
+}
+
+interface ServerMorphPairQC {
+  status: MorphPairQC["status"];
+  delta_e: number | null;
+  warnings: string[];
+}
+
 export interface ServerShot {
   shot_id: string;
   order: number;
@@ -46,6 +92,16 @@ export interface ServerShot {
   role: ShotItem["role"];
   duration_sec: number;
   reference_asset_id: string | null;
+  subject_reference_asset_id?: string | null;
+  keyframe_track?: ShotItem["keyframeTrack"];
+  keyframe_url?: string | null;
+  keyframe_camera_angle?: string | null;
+  keyframe_centroid?: ShotItem["keyframeCentroid"];
+  outpaint_mask_url?: string | null;
+  outpaint_prompt?: string | null;
+  keyframe_bridge?: {
+    reference_images: string[]; compiled_keyframe_prompt: string; preview_fallback_url: string;
+  } | null;
   director_intent: string;
   asmr_cue: string;
   sfx_id: string | null;
@@ -59,8 +115,15 @@ export interface ServerShot {
   eye_trace_exit: [number, number];
   camera_angle: string;
   camera_movement: string;
+  generation_mode?: ShotItem["generationMode"];
   first_frame_ref: string | null;
   last_frame_ref: string | null;
+  first_frame_url?: string | null;
+  last_frame_url?: string | null;
+  first_frame_package?: ServerMorphFramePackage | null;
+  last_frame_package?: ServerMorphFramePackage | null;
+  reuse_keyframe_from?: ShotItem["reuseKeyframeFrom"];
+  morph_pair_qc?: ServerMorphPairQC | null;
   compiled_keyframe_prompt: string;
   compiled_veo_prompt: string;
   status: ShotItem["status"];
@@ -79,6 +142,24 @@ export interface ServerProject {
   assets: ServerAsset[];
   shots: ServerShot[];
   transitions: ServerTransition[];
+  keyframe_qc?: ServerKeyframeQC | null;
+}
+
+export interface ServerKeyframeQC {
+  ready: boolean;
+  morph_pair_qc?: ServerMorphPairQC | null;
+  shots: {
+    shot_id: string; warnings: string[]; blocking: boolean; border_artifact_warning: boolean;
+    centroid?: [number, number] | null; delta_e?: number | null;
+  }[];
+  pairs: { from_shot_id: string; to_shot_id: string; distance?: number | null; warning?: string | null }[];
+}
+
+export interface ServerKeyframePreparation {
+  shots: ServerShot[];
+  transitions: ServerTransition[];
+  assets: ServerAsset[];
+  qc: ServerKeyframeQC;
 }
 
 export interface ServerTransition {
@@ -96,6 +177,8 @@ export interface ServerTransition {
     lead_sec: number;
     duration_sec?: number;
     gain_db?: number;
+    native_tail_sec?: number;
+    additional_cues?: { sfx_id: string; lead_sec: number; duration_sec: number; gain: number }[];
   };
 }
 
@@ -168,6 +251,7 @@ const diagnosisToServer: Record<DiagnosisId, DiagnosisTag> = {
   lighting_flat: "lighting_dull",
   alternate_angle: "change_angle",
   transition_jarring: "transition_jarring",
+  morph_abrupt: "morph_abrupt",
 };
 
 const diagnosisFromServer: Record<DiagnosisTag, DiagnosisId> = {
@@ -176,6 +260,7 @@ const diagnosisFromServer: Record<DiagnosisTag, DiagnosisId> = {
   lighting_dull: "lighting_flat",
   change_angle: "alternate_angle",
   transition_jarring: "transition_jarring",
+  morph_abrupt: "morph_abrupt",
 };
 
 export function diagnosisTag(diagnosis: DiagnosisId) {
@@ -200,13 +285,26 @@ function cameraPreset(movement: string): CameraPreset {
 }
 
 export function mapAsset(asset: ServerAsset): AssetItem {
+  const profile = asset.asset_profile;
+  const quality = asset.quality_report;
   return {
     id: asset.asset_id, name: asset.filename,
-    originalUrl: mediaUrl(asset.raw_url), normalizedFrameUrl: mediaUrl(asset.normalized_url),
+    originalUrl: mediaUrl(asset.original_url || asset.raw_url), normalizedFrameUrl: mediaUrl(asset.normalized_url),
     alternateNormalizedFrameUrl: mediaUrl(asset.alternate_normalized_url),
     useNormalized: true, cupGeometry: asset.cup_geometry, liquidVisual: asset.liquid_visual,
     eyeTrace: asset.eye_trace, cupGeometryConfirmed: asset.cup_geometry_confirmed,
     liquidVisualConfirmed: asset.liquid_visual_confirmed,
+    cutoutUrl: mediaUrl(asset.cutout_url), maskUrl: mediaUrl(asset.mask_url), cutoutEngine: asset.cutout_engine,
+    centroid: asset.centroid, bbox: asset.bbox, cupAspectRatio: asset.cup_aspect_ratio, dominantLab: asset.dominant_lab,
+    qualityWarnings: asset.quality_warnings,
+    qualityReport: quality ? {
+      width: quality.width, height: quality.height, shortEdge: quality.short_edge,
+      laplacianVariance: quality.laplacian_variance, meanBrightness: quality.mean_brightness, warnings: quality.warnings,
+    } : null,
+    assetProfile: profile ? {
+      cameraAngle: profile.camera_angle, drinkState: profile.drink_state, hasVisibleLogo: profile.has_visible_logo,
+      classificationSource: profile.classification_source, dominantPalette: profile.dominant_palette,
+    } : null,
     visionTags: { cupType: asset.cup_geometry_confirmed ? asset.cup_geometry : "商品参考图", dominantColors: asset.dominant_palette, lighting: asset.lighting },
   };
 }
@@ -221,9 +319,22 @@ export function mapFlowPackage(bundle: ServerShootPackage): StudioFlowPackage {
   };
 }
 
+function mapMorphFrame(pack?: ServerMorphFramePackage | null): MorphFramePackage | null {
+  return pack ? {
+    keyframeId: pack.keyframe_id, referenceKeyframeId: pack.reference_keyframe_id,
+    referenceImages: pack.reference_images.map((url) => mediaUrl(url)),
+    compiledKeyframePrompt: pack.compiled_keyframe_prompt, previewFallbackUrl: mediaUrl(pack.preview_fallback_url),
+    dominantPalette: pack.dominant_palette,
+  } : null;
+}
+
+function mapMorphPairQC(source?: ServerMorphPairQC | null): MorphPairQC | null {
+  return source ? { status: source.status, deltaE: source.delta_e, warnings: source.warnings } : null;
+}
+
 export function mapShot(source: ServerShot): ShotItem {
   const versions: ShotRevision[] = source.revision_history.map((item) => ({
-    id: `${source.shot_id}-v${item.revision}`, serverRevision: item.revision,
+    id: `${source.shot_id}-v${item.revision}`, serverRevision: item.revision, renderEffect: item.render_effect,
     videoClipUrl: mediaUrl(item.video_url), actualDurationSec: item.actual_duration_sec,
     provider: fromSource(item.provider), createdAt: item.created_at, compiledPrompt: item.compiled_veo_prompt,
     cameraPreset: cameraPreset(item.camera_movement), cameraMovement: item.camera_movement,
@@ -231,9 +342,18 @@ export function mapShot(source: ServerShot): ShotItem {
     diagnosis: item.diagnosis ? diagnosisFromServer[item.diagnosis] : undefined,
   }));
   const active = versions.find((version) => version.serverRevision === source.active_revision);
+  const keyframe = source.keyframe_bridge;
   return {
     id: source.shot_id, index: source.order, title: source.title, role: source.role,
     durationSec: source.duration_sec, referenceAssetId: source.reference_asset_id,
+    subjectReferenceAssetId: source.subject_reference_asset_id, keyframeTrack: source.keyframe_track,
+    keyframeUrl: mediaUrl(source.keyframe_url), keyframeCentroid: source.keyframe_centroid,
+    keyframeCameraAngle: source.keyframe_camera_angle,
+    outpaintMaskUrl: mediaUrl(source.outpaint_mask_url), outpaintPrompt: source.outpaint_prompt,
+    keyframeBridge: keyframe ? {
+      referenceImages: keyframe.reference_images.map((url) => mediaUrl(url)),
+      compiledKeyframePrompt: keyframe.compiled_keyframe_prompt, previewFallbackUrl: mediaUrl(keyframe.preview_fallback_url),
+    } : null,
     directorIntent: source.director_intent, asmrCue: source.asmr_cue ?? "", sfxId: source.sfx_id ?? null,
     beatAlignedDurationSec: source.beat_aligned_duration_sec ?? source.duration_sec,
     transitionPreset: source.transition_preset ?? null,
@@ -244,7 +364,12 @@ export function mapShot(source: ServerShot): ShotItem {
     eyeTraceEntry: source.eye_trace_entry, eyeTraceExit: source.eye_trace_exit,
     cameraPreset: cameraPreset(source.camera_movement), cameraMovement: source.camera_movement, cameraAngle: source.camera_angle,
     compiledPrompt: source.compiled_veo_prompt, compiledKeyframePrompt: source.compiled_keyframe_prompt,
-    firstFrameUrl: mediaUrl(source.first_frame_ref), lastFrameUrl: mediaUrl(source.last_frame_ref),
+    firstFrameUrl: mediaUrl(source.first_frame_url ?? source.first_frame_ref),
+    lastFrameUrl: mediaUrl(source.last_frame_url ?? source.last_frame_ref),
+    firstFramePackage: mapMorphFrame(source.first_frame_package), lastFramePackage: mapMorphFrame(source.last_frame_package),
+    reuseKeyframeFrom: source.reuse_keyframe_from,
+    morphPairQc: mapMorphPairQC(source.morph_pair_qc),
+    generationMode: source.generation_mode,
     status: source.status, progress: source.progress, videoClipUrl: mediaUrl(source.video_url),
     actualDurationSec: source.actual_duration_sec, revisionHistory: versions, versionId: active?.id ?? null,
     source: active?.provider, diagnosis: source.diagnosis ? diagnosisFromServer[source.diagnosis] : undefined,
@@ -272,7 +397,32 @@ export function mapTransition(source: ServerTransition): StudioTransition {
     audioBridge: {
       type: bridge.type, leadSec: bridge.lead_sec, durationSec: bridge.duration_sec, gainDb: bridge.gain_db,
       sfxId: bridge.sfx_id ?? oldAudioFiles[bridge.sfx_file?.split("/").at(-1) ?? ""] ?? null,
+      nativeTailSec: bridge.native_tail_sec,
+      additionalCues: bridge.additional_cues?.map((cue) => ({
+        sfxId: cue.sfx_id, leadSec: cue.lead_sec, durationSec: cue.duration_sec, gain: cue.gain,
+      })),
     },
+  };
+}
+
+export function mapKeyframeQC(source: ServerKeyframeQC): KeyframeQCReport {
+  return {
+    ready: source.ready,
+    morphPairQc: mapMorphPairQC(source.morph_pair_qc),
+    shots: source.shots.map((row) => ({
+      shotId: row.shot_id, warnings: row.warnings, blocking: row.blocking,
+      borderArtifactWarning: row.border_artifact_warning, centroid: row.centroid, deltaE: row.delta_e,
+    })),
+    pairs: source.pairs.map((pair) => ({
+      fromShotId: pair.from_shot_id, toShotId: pair.to_shot_id, distance: pair.distance, warning: pair.warning,
+    })),
+  };
+}
+
+export function mapKeyframes(result: ServerKeyframePreparation) {
+  return {
+    shots: result.shots.map(mapShot), transitions: result.transitions.map(mapTransition),
+    assets: result.assets.map(mapAsset), keyframeQc: mapKeyframeQC(result.qc),
   };
 }
 
@@ -301,7 +451,7 @@ export function mapClip(source: ServerShot): ClipResult {
     throw new Error("媒体服务尚未完成这个镜头。");
   }
   return {
-    videoClipUrl: mediaUrl(source.video_url), durationSec: source.actual_duration_sec,
+    videoClipUrl: mediaUrl(source.video_url), durationSec: source.actual_duration_sec, renderEffect: revision.render_effect,
     provider: fromSource(revision.provider), serverRevision: revision.revision,
   };
 }
@@ -318,6 +468,7 @@ export function serverBrief(brief: StudioBrief) {
   return {
     product_name: brief.productName, selling_points: brief.sellingPoints, promo_cta: brief.promoText,
     style: brief.style, target_duration_sec: brief.targetDurationSec,
+    ...(brief.style === "nature_morph" && { nature_morph_profile_override: brief.natureMorphProfileOverride ?? null }),
   };
 }
 
@@ -331,17 +482,36 @@ export function serverAudio(audio: StudioProject["audio"]) {
 }
 
 export function serverAsset(asset: AssetItem): ServerAsset {
+  const profile = asset.assetProfile;
+  const quality = asset.qualityReport;
+  const cup = asset.cupGeometry || "the original vessel in the merchant photograph";
+  const liquid = asset.liquidVisual || "the drink surface, color, layers and visible ingredients";
   return {
     asset_id: asset.id, filename: (asset.name || "商品参考图").slice(0, 255),
     raw_url: asset.originalUrl, normalized_url: asset.normalizedFrameUrl,
     alternate_normalized_url: asset.alternateNormalizedFrameUrl ?? null,
     width: 1080, height: 1920,
-    dominant_palette: asset.visionTags.dominantColors.length ? asset.visionTags.dominantColors : ["#715640"],
-    cup_geometry: asset.cupGeometry || "the original vessel in the merchant photograph",
-    liquid_visual: asset.liquidVisual || "the drink surface, color, layers and visible ingredients",
+    dominant_palette: asset.visionTags.dominantColors,
+    cup_geometry: cup,
+    liquid_visual: liquid,
     lighting: asset.visionTags.lighting,
     eye_trace: asset.eyeTrace || [0.5, 0.46],
     cup_geometry_confirmed: asset.cupGeometryConfirmed || false,
     liquid_visual_confirmed: asset.liquidVisualConfirmed || false,
+    original_url: asset.originalUrl, cutout_url: asset.cutoutUrl, mask_url: asset.maskUrl,
+    dominant_lab: asset.dominantLab, bbox: asset.bbox, centroid: asset.centroid,
+    cup_aspect_ratio: asset.cupAspectRatio, cutout_engine: asset.cutoutEngine,
+    quality_warnings: asset.qualityWarnings,
+    quality_report: quality ? {
+      width: quality.width, height: quality.height, short_edge: quality.shortEdge,
+      laplacian_variance: quality.laplacianVariance, mean_brightness: quality.meanBrightness, warnings: quality.warnings,
+    } : null,
+    asset_profile: profile ? {
+      asset_id: asset.id, camera_angle: profile.cameraAngle, drink_state: profile.drinkState,
+      has_visible_logo: profile.hasVisibleLogo, classification_source: profile.classificationSource,
+      cup_geometry: cup, liquid_visual: liquid, original_url: asset.originalUrl,
+      dominant_palette: asset.visionTags.dominantColors, dominant_lab: asset.dominantLab ?? [],
+      cutout_url: asset.cutoutUrl, mask_url: asset.maskUrl, quality_warnings: asset.qualityWarnings ?? [],
+    } : null,
   };
 }

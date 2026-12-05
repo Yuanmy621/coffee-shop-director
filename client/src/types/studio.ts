@@ -1,11 +1,70 @@
 export type StudioMode = "atelier" | "storyboard" | "edit";
-export type StudioStyle = "fresh_healing" | "warm_film" | "flash_promo";
+export type VisualStyle = "fresh_healing" | "warm_film" | "flash_promo" | "nature_morph";
+export type StudioStyle = VisualStyle;
 export type RunnerProvider = "mock" | "google_flow_bridge" | "flow_playwright";
 export type Provider = RunnerProvider | "veo_api";
-export type ShotRole = "hook" | "detail" | "scene" | "cta";
+export type ShotRole = "hook" | "detail" | "detail_morph" | "scene" | "cta";
 export type ShotStatus = "pending" | "queued" | "generating" | "ready" | "error";
 export type CameraPreset = "slow_push" | "overhead_orbit" | "handheld_follow" | "locked_macro";
-export type DiagnosisId = "cup_deformed" | "motion_stiff" | "lighting_flat" | "alternate_angle" | "transition_jarring";
+export type DiagnosisId = "cup_deformed" | "motion_stiff" | "lighting_flat" | "alternate_angle" | "transition_jarring" | "morph_abrupt";
+export type AssetAngle = "eye_level" | "angle_45" | "top_down" | "closeup";
+export type DrinkState = "finished_hero" | "in_making" | "multi_cup" | "store_scene";
+export type KeyframeTrack = "track_a_pixel_lock" | "track_b_recompose" | "reuse_previous_last_frame";
+export type KeyframeRole = "first" | "last";
+export type NatureMorphProfile = "matcha_botanical" | "espresso_caramel" | "citrus_sparkling" | "berry_floral" | "watermelon_salt_lake";
+
+export interface AssetProfile {
+  cameraAngle: AssetAngle;
+  drinkState: DrinkState;
+  hasVisibleLogo: boolean;
+  classificationSource?: "heuristic" | "gemini" | "manual";
+  dominantPalette: string[];
+}
+
+export type AssetProfilePatch = Partial<Pick<AssetProfile, "cameraAngle" | "drinkState" | "hasVisibleLogo">> & {
+  cupGeometry?: string;
+  liquidVisual?: string;
+};
+
+export interface KeyframeBridgePackage {
+  referenceImages: string[];
+  compiledKeyframePrompt: string;
+  previewFallbackUrl: string;
+}
+
+export interface MorphFramePackage {
+  keyframeId: "K2" | "K3";
+  referenceKeyframeId?: "K2" | null;
+  referenceImages: string[];
+  compiledKeyframePrompt: string;
+  previewFallbackUrl: string | null;
+  dominantPalette: string[];
+}
+
+export interface MorphPairQC {
+  status: "pass" | "warning" | null;
+  deltaE: number | null;
+  warnings: string[];
+}
+
+export interface KeyframeQCReport {
+  ready: boolean;
+  morphPairQc?: MorphPairQC | null;
+  shots: {
+    shotId: string;
+    warnings: string[];
+    blocking: boolean;
+    borderArtifactWarning: boolean;
+    centroid?: [number, number] | null;
+    deltaE?: number | null;
+  }[];
+  pairs: {
+    fromShotId: string;
+    toShotId: string;
+    distance?: number | null;
+    warning?: string | null;
+  }[];
+}
 
 export interface VisionTags {
   cupType: string;
@@ -26,9 +85,23 @@ export interface AssetItem {
   liquidVisual?: string;
   liquidVisualConfirmed?: boolean;
   eyeTrace?: [number, number];
+  cutoutUrl?: string | null;
+  maskUrl?: string | null;
+  dominantLab?: [number, number, number][];
+  bbox?: [number, number, number, number] | null;
+  centroid?: [number, number] | null;
+  cupAspectRatio?: number | null;
+  cutoutEngine?: "rembg" | "grabcut_fallback" | "source_alpha" | null;
+  qualityReport?: {
+    width: number; height: number; shortEdge: number; laplacianVariance: number; meanBrightness: number; warnings: string[];
+  } | null;
+  qualityWarnings?: string[];
+  assetProfile?: AssetProfile | null;
+  awaitingProcessing?: boolean;
 }
 
 export interface ShotRevision {
+  renderEffect?: "salt_lake_morph" | null;
   id: string;
   serverRevision?: number;
   videoClipUrl: string;
@@ -50,6 +123,14 @@ export interface ShotItem {
   role: ShotRole;
   durationSec: number;
   referenceAssetId: string | null;
+  subjectReferenceAssetId?: string | null;
+  keyframeTrack?: KeyframeTrack | null;
+  keyframeUrl?: string | null;
+  keyframeCameraAngle?: string | null;
+  keyframeBridge?: KeyframeBridgePackage | null;
+  keyframeCentroid?: [number, number] | null;
+  outpaintMaskUrl?: string | null;
+  outpaintPrompt?: string | null;
   directorIntent: string;
   asmrCue: string;
   sfxId: string | null;
@@ -64,8 +145,13 @@ export interface ShotItem {
   cameraPreset: CameraPreset;
   cameraAngle?: string;
   cameraMovement?: string;
+  generationMode?: "image_to_video" | "first_last_frame";
   firstFrameUrl?: string | null;
   lastFrameUrl?: string | null;
+  firstFramePackage?: MorphFramePackage | null;
+  lastFramePackage?: MorphFramePackage | null;
+  reuseKeyframeFrom?: "shot_2_last" | null;
+  morphPairQc?: MorphPairQC | null;
   compiledKeyframePrompt?: string;
   compiledPrompt: string;
   status: ShotStatus;
@@ -85,6 +171,7 @@ export interface StudioBrief {
   promoText: string;
   style: StudioStyle;
   targetDurationSec: number;
+  natureMorphProfileOverride?: NatureMorphProfile | null;
 }
 
 export interface AudioSettings {
@@ -115,6 +202,8 @@ export interface StudioTransition {
     leadSec: number;
     durationSec?: number;
     gainDb?: number;
+    nativeTailSec?: number;
+    additionalCues?: { sfxId: string; leadSec: number; durationSec: number; gain: number }[];
   };
 }
 
@@ -164,6 +253,7 @@ export interface StudioProject extends StudioBrief {
   assets: AssetItem[];
   shots: ShotItem[];
   transitions: StudioTransition[];
+  keyframeQc?: KeyframeQCReport | null;
   audio: AudioSettings;
 }
 
@@ -181,6 +271,7 @@ export interface CopilotMessage {
 }
 
 export interface ClipResult {
+  renderEffect?: ShotRevision["renderEffect"];
   videoClipUrl: string;
   durationSec: number;
   provider: Provider;

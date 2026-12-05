@@ -36,7 +36,7 @@ flowchart LR
 
 | 任务 ID | 任务名称 | 归属 | 前置 | 验收标准 | 优先级 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `T0.1` | 本地工具链校验（Node/Python/FFmpeg `drawtext` 与 `loudnorm`） | 后端/基建 | 无 | `scripts/check_env.sh` 全部检查项通过 | P0 |
+| `T0.1` | 本地工具链校验（Node/Python/FFmpeg `overlay` 与 `loudnorm`） | 后端/基建 | 无 | `scripts/check_env.sh` 全部检查项通过 | P0 |
 | `T0.2` | 核验 Google Flow 账户和视频生成可用性 | 后端 | `T0.1` | 记下 Flow 生成是否可用和页面显示的积分 | P0 |
 | `T0.3` | 初始化 `client/` 与 `coffee-director-server/` 骨架、`.env.example` 与 `.gitignore` | 全栈 | `T0.1` | 前后端均可本地启动，`GET /api/health` 返回 200 | P0 |
 | `T0.4` | 落盘领域契约（Pydantic Models + TS Types）与状态机校验器 | 全栈 | `T0.3` | 核对项目状态与前端类型 | P0 |

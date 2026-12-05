@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "fps": 30,
   "presets": {
     "match_on_action": {
@@ -13,38 +13,36 @@
         "sfx_id": "sfx_ice_clink",
         "lead_sec": -0.35,
         "duration_sec": 0.48,
-        "gain_db": -7
+        "gain_db": -7,
+        "sfx_file": "ice_clink.wav"
       },
       "eye_trace": {
         "lock_to_incoming": true,
         "subject": "the visible stream contact point or its closest rim landmark",
-        "max_center_distance": 0.13,
+        "max_center_distance": 0.08,
         "continuity_cue": "Carry the same movement, direction and contact point across the cut. Start the new angle on the next phase of contact."
       },
       "exit_cue": "In the final second, the emerald liquid stream strikes the top crystal ice cubes with a crisp splash of momentum.",
-      "entry_cue": "Open instantly on the exact downward momentum as emerald matcha blooms rapidly through the chilled white coconut milk.",
+      "entry_cue": "Immediately continue the exact downward movement as emerald matcha blooms through the existing chilled layers.",
       "alternate_cues": {
         "exit_cue": "Finish as the current action reaches its clearest physical contact, carrying the motion and screen position through that frame.",
         "entry_cue": "Open at the same point of interest on the next physical phase of the incoming action, keeping its established direction."
-      }
+      },
+      "ffmpeg_filter": "concat=n=2:v=1:a=0"
     },
     "defocus_bokeh": {
       "visual": {
         "type": "defocus_bokeh",
         "duration_sec": 0.28,
-        "xfade": "fade",
-        "blur": {
-          "filter": "gblur=sigma=10:steps=2",
-          "before_sec": 0.14,
-          "after_sec": 0.14
-        }
+        "xfade": "fade"
       },
       "audio_bridge": {
         "type": "l_cut",
         "sfx_id": "sfx_cafe_ambience",
         "lead_sec": -0.18,
         "duration_sec": 0.58,
-        "gain_db": -5
+        "gain_db": -5,
+        "sfx_file": "cafe_ambience.wav"
       },
       "eye_trace": {
         "subject": "the lit upper cup rim",
@@ -56,7 +54,8 @@
       "alternate_cues": {
         "exit_cue": "In the final 0.7 seconds, soften focus into luminous circular bokeh while holding the brightest highlight at the established point of interest.",
         "entry_cue": "Open in soft bokeh at the same screen position and pull focus into the current scene smoothly within the first 0.6 seconds."
-      }
+      },
+      "ffmpeg_filter": "xfade=transition=fade:duration=0.28"
     },
     "first_last_frame": {
       "visual": {
@@ -70,7 +69,8 @@
         "sfx_id": "sfx_milk_steam",
         "lead_sec": -0.45,
         "duration_sec": 0.65,
-        "gain_db": -9
+        "gain_db": -9,
+        "sfx_file": "milk_steam.wav"
       },
       "eye_trace": {
         "subject": "the drink surface and the closest stable cup rim landmark",
@@ -82,7 +82,8 @@
       "alternate_cues": {
         "exit_cue": "Let the visible action settle toward the supplied final framing over the last second, matching its point of interest and direction.",
         "entry_cue": "Open from the shared composition and carry the preceding motion naturally into the shot's own main movement."
-      }
+      },
+      "ffmpeg_filter": "xfade=transition=fade:duration=0.2"
     },
     "passing_wipe": {
       "visual": {
@@ -95,7 +96,8 @@
         "sfx_id": null,
         "lead_sec": 0,
         "duration_sec": 0,
-        "gain_db": 0
+        "gain_db": 0,
+        "sfx_file": null
       },
       "eye_trace": {
         "subject": "the cup rim revealed behind the foreground pass",
@@ -107,7 +109,8 @@
       "alternate_cues": {
         "exit_cue": "Let a soft foreground object already present in the scene pass from left to right across the frame in the final 0.7 seconds.",
         "entry_cue": "Open with the foreground shape continuing rightward out of frame, revealing the product at the established point of interest."
-      }
+      },
+      "ffmpeg_filter": "xfade=transition=wipeleft:duration=0.22"
     },
     "whip_pan_right": {
       "visual": {
@@ -126,7 +129,8 @@
         "sfx_id": "sfx_whip_whoosh",
         "lead_sec": -0.14,
         "duration_sec": 0.32,
-        "gain_db": -5
+        "gain_db": -5,
+        "sfx_file": "whip_whoosh.wav"
       },
       "eye_trace": {
         "subject": "the brightest stable cup highlight",
@@ -138,7 +142,8 @@
       "alternate_cues": {
         "exit_cue": "In the final 0.4 seconds, begin a brisk controlled camera glide to the right and end with the point of interest still clearly readable.",
         "entry_cue": "Open continuing that rightward camera glide, with frame contents passing left; ease to a stable point of interest within 0.4 seconds."
-      }
+      },
+      "ffmpeg_filter": "boxblur=lr=24:lp=2:cr=0:cp=0,xfade=transition=slideleft:duration=0.16"
     },
     "speed_ramp": {
       "visual": {
@@ -156,7 +161,8 @@
         "sfx_id": "sfx_ice_clink",
         "lead_sec": 0,
         "duration_sec": 0.24,
-        "gain_db": -15
+        "gain_db": -15,
+        "sfx_file": "ice_clink.wav"
       },
       "eye_trace": {
         "subject": "the nearest edge of the hero cup",
@@ -164,11 +170,12 @@
         "continuity_cue": "Follow the same hero cup from the clink into the onward movement. Make speed readable in background parallax."
       },
       "exit_cue": "Immediately after the two cups clink cleanly and separate, pull briskly backward with energetic forward momentum in the final 0.5 seconds.",
-      "entry_cue": "Open already mid-stride in lively handheld first-person POV carrying the drink outward through the café doorway into bright outdoor daylight.",
+      "entry_cue": "Open on the first step through the café doorway, maintaining a steady first-person grip on the cup as the view moves into bright daylight.",
       "alternate_cues": {
         "exit_cue": "Accelerate the current physical movement gently in the final 0.5 seconds, maintaining its direction through the last frame.",
         "entry_cue": "Open already in motion in the established direction and let the new action settle to its natural pace."
-      }
+      },
+      "ffmpeg_filter": "setpts=PTS/1.8"
     },
     "beat_hard_cut": {
       "visual": {
@@ -182,20 +189,22 @@
         "sfx_id": "sfx_cup_wood_set",
         "lead_sec": 0,
         "duration_sec": 0.3,
-        "gain_db": -5
+        "gain_db": -5,
+        "sfx_file": "cup_wood_set.wav"
       },
       "eye_trace": {
         "lock_to_incoming": true,
         "subject": "the hero landmark used in the final packshot",
-        "max_center_distance": 0.16,
+        "max_center_distance": 0.08,
         "continuity_cue": "Land on a readable hero position before cutting to the still packshot on the beat."
       },
       "exit_cue": "In the final 0.5 seconds, lift the chilled cup briskly to dead-center frame against crisp daylight.",
-      "entry_cue": "Snap cleanly onto the exact centered cup silhouette on a pristine high-contrast tabletop, holding rock-steady as specular highlights glide softly across the ice.",
+      "entry_cue": "Land on the musical downbeat with the same centered cup silhouette already steady on a crisp, high-contrast tabletop.",
       "alternate_cues": {
         "exit_cue": "In the final 0.5 seconds, land the current action on a sharp, settled point of interest.",
         "entry_cue": "Open immediately at the same clear point of interest, holding the product shape steady through the first rhythmic beat."
-      }
+      },
+      "ffmpeg_filter": "concat=n=2:v=1:a=0"
     },
     "clean_hard_cut": {
       "visual": {
@@ -208,7 +217,8 @@
         "sfx_id": null,
         "lead_sec": 0,
         "duration_sec": 0,
-        "gain_db": 0
+        "gain_db": 0,
+        "sfx_file": null
       },
       "eye_trace": {
         "subject": "the clearest point on the cup silhouette",
@@ -216,7 +226,8 @@
         "continuity_cue": "Carry the cup's scale, screen direction and approximate screen position into the next angle."
       },
       "exit_cue": "End with the product sharp and steady at a clearly readable scale; let the final movement settle around the established point of interest.",
-      "entry_cue": "Open with the product at the preceding point of interest, carrying its scale and screen direction naturally into the new shot."
+      "entry_cue": "Open with the product at the preceding point of interest, carrying its scale and screen direction naturally into the new shot.",
+      "ffmpeg_filter": "concat=n=2:v=1:a=0"
     },
     "eye_trace_hard_cut": {
       "visual": {
@@ -229,16 +240,18 @@
         "sfx_id": "sfx_cup_wood_set",
         "lead_sec": -0.25,
         "duration_sec": 0.36,
-        "gain_db": -14
+        "gain_db": -14,
+        "sfx_file": "cup_wood_set.wav"
       },
       "eye_trace": {
         "lock_to_incoming": true,
         "subject": "the centered hero cup silhouette",
-        "max_center_distance": 0.12,
+        "max_center_distance": 0.08,
         "continuity_cue": "Keep the rim and base at corresponding centered points on both sides of the cut."
       },
       "entry_cue": "Open locked dead-center on the exact same cup silhouette in a pristine tabletop hero framing, beginning an imperceptibly slow push-in.",
-      "exit_cue": "In the final second, gentle camera drift settles the cup dead-center in frame with calm stillness."
+      "exit_cue": "In the final second, gentle camera drift settles the cup dead-center in frame with calm stillness.",
+      "ffmpeg_filter": "concat=n=2:v=1:a=0"
     },
     "settled_hero_cut": {
       "visual": {
@@ -251,7 +264,8 @@
         "sfx_id": "sfx_cup_wood_set",
         "lead_sec": 0,
         "duration_sec": 0.32,
-        "gain_db": -8
+        "gain_db": -8,
+        "sfx_file": "cup_wood_set.wav"
       },
       "eye_trace": {
         "lock_to_incoming": true,
@@ -259,8 +273,101 @@
         "max_center_distance": 0.12,
         "continuity_cue": "Retain the centered silhouette and the practical light direction while changing the camera arc."
       },
-      "entry_cue": "Open with the steaming cup already poised center-frame on the warm oak surface, smoothly gliding into a gentle 15-degree tabletop arc.",
-      "exit_cue": "In the final second, the barista's hand lifts cleanly out of frame, leaving the steaming cup perfectly centered on the sunlit oak grain."
+      "entry_cue": "Open with the hot cup already poised at center frame on warm walnut, then begin a gentle 15-degree tabletop arc.",
+      "exit_cue": "In the final second, the barista's hand clears the frame completely, leaving the warm cup centered on the walnut surface.",
+      "ffmpeg_filter": "concat=n=2:v=1:a=0"
+    },
+    "vortex_fill_match": {
+      "visual": {
+        "type": "vortex_fill_match",
+        "duration_sec": 0.18,
+        "xfade": "fade"
+      },
+      "audio_bridge": {
+        "type": "j_cut",
+        "sfx_id": "sfx_liquid_pour",
+        "sfx_file": "liquid_pour.wav",
+        "lead_sec": -0.35,
+        "duration_sec": 0.75,
+        "gain_db": 0,
+        "additional_cues": [
+          {
+            "sfx_id": "sfx_whip_whoosh",
+            "sfx_file": "whip_whoosh.wav",
+            "lead_sec": -0.35,
+            "duration_sec": 0.52,
+            "gain": 0.35
+          }
+        ]
+      },
+      "eye_trace": {
+        "lock_to_incoming": true,
+        "subject": "the luminous center of the clockwise liquid vortex",
+        "max_center_distance": 0.12,
+        "continuity_cue": "Keep the vortex center, clockwise motion and brightest fluid ribbons continuous through the full-frame liquid cut."
+      },
+      "exit_cue": "In the final 0.8 seconds, the spiraling camera pushes smoothly right down into the luminous swirling liquid surface until the rotating fluid ripples fill the entire vertical frame seamlessly.",
+      "entry_cue": "Open on the full-frame clockwise liquid vortex, then glide upward without changing its direction or brightest contour.",
+      "ffmpeg_filter": "xfade=transition=fade:duration=0.18"
+    },
+    "first_last_shared_frame": {
+      "visual": {
+        "type": "first_last_shared_frame",
+        "duration_sec": 0,
+        "xfade": null,
+        "requires_last_frame": true
+      },
+      "audio_bridge": {
+        "type": "none",
+        "sfx_id": null,
+        "sfx_file": null,
+        "lead_sec": 0,
+        "duration_sec": 0,
+        "gain_db": 0
+      },
+      "eye_trace": {
+        "lock_to_incoming": true,
+        "subject": "the shared K3 landscape contour and mist bands",
+        "max_center_distance": 0.06,
+        "continuity_cue": "Hold the same K3 contour, light and composition at the join and carry the outgoing direction into the landscape glide."
+      },
+      "exit_cue": "Settle into the supplied K3 landscape vista in the final 0.6 seconds.",
+      "entry_cue": "Open on the same K3 landscape framing and continue the gentle forward camera motion.",
+      "ffmpeg_filter": "concat=n=2:v=1:a=0"
+    },
+    "bokeh_rack_focus": {
+      "visual": {
+        "type": "bokeh_rack_focus",
+        "duration_sec": 0.25,
+        "xfade": "fade"
+      },
+      "audio_bridge": {
+        "type": "l_cut",
+        "sfx_id": null,
+        "sfx_file": null,
+        "lead_sec": 0,
+        "duration_sec": 0.8,
+        "gain_db": 0,
+        "native_tail_sec": 0.8,
+        "additional_cues": [
+          {
+            "sfx_id": "sfx_ice_clink",
+            "sfx_file": "ice_clink.wav",
+            "lead_sec": 0.55,
+            "duration_sec": 0.25,
+            "gain": 0.3
+          }
+        ]
+      },
+      "eye_trace": {
+        "lock_to_incoming": true,
+        "subject": "the soft sunlight around the cup's foreground position",
+        "max_center_distance": 0.12,
+        "continuity_cue": "Follow the matching warm bokeh into the left-third hero position as it resolves gently into cup detail."
+      },
+      "exit_cue": "In the final 0.7 seconds, the lens smoothly glides closer and racks cleanly out of focus into luminous soft sunlit bokeh, preparing a seamless optical focus transition.",
+      "entry_cue": "Open on the same sunlit bokeh, then gently rack focus onto the original cup within the first 0.6 seconds.",
+      "ffmpeg_filter": "xfade=transition=fade:duration=0.25"
     }
   }
 }

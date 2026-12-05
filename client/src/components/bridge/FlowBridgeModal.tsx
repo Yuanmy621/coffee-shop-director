@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { FLOW_URL, makeDownload, studioApi } from "@/services/apiClient";
 import { useStudioStore } from "@/stores/useStudioStore";
-import type { ShotItem, StudioFlowPackage } from "@/types/studio";
+import type { MorphFramePackage, ShotItem, StudioFlowPackage } from "@/types/studio";
+import { MorphPairStatus, useKeyframeUpload } from "../stages/KeyframeTools";
 import { StudioDialog } from "./StudioDialog";
 
 function returned(shot: ShotItem, flow?: StudioFlowPackage) {
@@ -18,7 +19,7 @@ function FrameDownload({ url, label, filename }: { url?: string | null; label: s
   return (
     <div className="flow-reference-frame">
       <div className="flow-frame">
-        {url ? <img src={url} alt={`9:16 归一化${label}`} /> : <Film size={24} strokeWidth={1.5} />}
+        {url ? <img src={url} alt={`9:16 ${label}`} /> : <Film size={24} strokeWidth={1.5} />}
         <span>{label} · 9:16</span>
       </div>
       {url && (
@@ -36,6 +37,98 @@ function FrameDownload({ url, label, filename }: { url?: string | null; label: s
   );
 }
 
+function MorphFrameStep({ pack, url, first, disabled, uploading, onUpload }: {
+  pack?: MorphFramePackage | null;
+  url?: string | null;
+  first?: string | null;
+  disabled: boolean;
+  uploading: boolean;
+  onUpload: (file?: File) => Promise<void>;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const isTail = first !== undefined;
+  const key = isTail ? "K3" : "K2";
+  const label = isTail ? "同构景观尾帧 K3" : "旋转液浪首帧 K2";
+  const reference = pack?.referenceImages[0] ?? first;
+  const prompt = pack?.compiledKeyframePrompt;
+  return (
+    <section className="flow-morph-step" aria-label={`步骤 ${isTail ? "1B" : "1A"} ${label}`}>
+      <div className="flow-step-heading"><h3>步骤 {isTail ? "1B" : "1A"} · {label}</h3></div>
+      <p>{isTail ? "以 K2 为构图与配色参考。K3 回传后同步为镜头 03 首帧。" : "液浪须填满画面，画面中只保留液体与泡沫。"}</p>
+      <FrameDownload url={url} label={key} filename={`${key}.${url?.split("?")[0].endsWith(".png") ? "png" : "jpg"}`} />
+      <div className="studio-bridge-buttons">
+        {reference && isTail && <button type="button" className="studio-bridge-button" onClick={async () => {
+          try {
+            await makeDownload(reference, `K2-构图参考.${reference.split("?")[0].endsWith(".png") ? "png" : "jpg"}`);
+          } catch {
+            toast.error("K2 下载失败，请重试。");
+          }
+        }}><Download size={14} strokeWidth={1.5} /> 下载 K2 参考</button>}
+        <button type="button" className="studio-bridge-button" disabled={!prompt || (isTail && !first)}
+          onClick={() => { if (prompt) void copy(prompt, `${key} 生图提示词已复制`); }}>
+          <Clipboard size={14} strokeWidth={1.5} /> 复制生图提示词
+        </button>
+        <button type="button" className="studio-bridge-button" disabled={disabled || (isTail && !first)}
+          onClick={() => input.current?.click()}>
+          {uploading ? <LoaderCircle className="studio-bridge-spin" size={14} /> : <Upload size={14} strokeWidth={1.5} />}
+          {uploading ? "检查中" : `${url ? "替换" : "上传"} ${key}`}
+        </button>
+      </div>
+      <input type="file" accept="image/*" hidden ref={input} aria-label={`上传 ${key}`} onChange={(event) => {
+        const file = event.currentTarget.files?.[0];
+        event.currentTarget.value = "";
+        void onUpload(file);
+      }} />
+      {prompt && <details className="flow-morph-copy">
+        <summary>查看生图提示词</summary>
+        <textarea readOnly lang="en" rows={4} aria-label={`${key} 生图提示词`} value={prompt} />
+      </details>}
+    </section>
+  );
+}
+
+function MorphFrames({ shot, disabled }: { shot: ShotItem; disabled: boolean }) {
+  const prepare = useStudioStore((state) => state.prepareKeyframes);
+  const [preparing, setPreparing] = useState(false);
+  const first = useKeyframeUpload(shot.id, false, "first");
+  const last = useKeyframeUpload(shot.id, false, "last");
+  const prepared = Boolean(shot.keyframeTrack && shot.firstFramePackage && shot.lastFramePackage);
+  const busy = disabled || preparing || first.uploading || last.uploading;
+
+  async function prepareFrames() {
+    setPreparing(true);
+    try {
+      await prepare();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "双帧准备失败，请重试。");
+    } finally {
+      setPreparing(false);
+    }
+  }
+
+  return (
+    <section className="flow-morph-frames" aria-label="准备 K2 与 K3">
+      <div className="flow-morph-bar">
+        <MorphPairStatus qc={shot.morphPairQc} />
+        {!prepared && <button type="button" className="studio-bridge-button" disabled={busy} onClick={() => void prepareFrames()}>
+          {preparing && <LoaderCircle size={14} className="studio-bridge-spin" />}
+          {preparing ? "正在准备画面" : "准备双帧任务"}
+        </button>}
+        <a href={FLOW_URL} target="_blank" rel="noreferrer" className="studio-bridge-button">
+          去 Flow 生图 <ArrowUpRight size={14} strokeWidth={1.5} />
+        </a>
+      </div>
+      <div className="flow-morph-grid">
+        <MorphFrameStep url={shot.firstFrameUrl} pack={shot.firstFramePackage} disabled={!prepared || busy}
+          uploading={first.uploading} onUpload={first.submit} />
+        <MorphFrameStep url={shot.lastFrameUrl} first={shot.firstFrameUrl ?? null} pack={shot.lastFramePackage}
+          disabled={!prepared || busy} uploading={last.uploading} onUpload={last.submit} />
+      </div>
+      {shot.morphPairQc?.warnings.map((warning) => <p key={warning} className="flow-morph-warning" role="status">{warning}</p>)}
+    </section>
+  );
+}
+
 async function copy(value: string, label: string) {
   try {
     await navigator.clipboard.writeText(value);
@@ -49,6 +142,7 @@ function FlowQueue({ shots }: { shots: ShotItem[] }) {
   const flowPackages = useStudioStore((state) => state.flowPackages);
   const flowMessages = useStudioStore((state) => state.flowMessages);
   const assets = useStudioStore((state) => state.assets);
+  const keyframesReady = useStudioStore((state) => state.keyframeQc?.ready === true);
   const prepareFlow = useStudioStore((state) => state.prepareFlow);
   const applyClip = useStudioStore((state) => state.applyClip);
   const [queueId, setQueueId] = useState(() =>
@@ -58,6 +152,9 @@ function FlowQueue({ shots }: { shots: ShotItem[] }) {
   const selected = shots.find((shot) => shot.id === queueId) ?? shots[0];
   const selectedId = selected?.id;
   const flow = selectedId ? flowPackages[selectedId] : undefined;
+  const morph = selected?.role === "detail_morph" && selected.generationMode === "first_last_frame";
+  const morphFramesReady = Boolean(selected?.firstFrameUrl && selected.lastFrameUrl);
+  const canReserve = !morph || (morphFramesReady && keyframesReady);
   const feedback = selectedId ? flowMessages[selectedId] : undefined;
   const [working, setWorking] = useState<string | null>(null);
   const [localError, setLocalError] = useState<{ id: string; message: string }>();
@@ -66,7 +163,7 @@ function FlowQueue({ shots }: { shots: ShotItem[] }) {
   const uploading = useRef(false);
 
   useEffect(() => {
-    if (!selectedId || flow) return;
+    if (!selectedId || flow || morph) return;
     let active = true;
     void prepareFlow(selectedId).catch((error: unknown) => {
       if (active) setLocalError({
@@ -75,12 +172,12 @@ function FlowQueue({ shots }: { shots: ShotItem[] }) {
       });
     });
     return () => { active = false; };
-  }, [flow, prepareFlow, selectedId]);
+  }, [flow, morph, prepareFlow, selectedId]);
 
   if (!selected) return <p className="flow-dialog-body">请先在分镜带准备镜头。</p>;
 
   const asset = assets.find((entry) => entry.id === selected.referenceAssetId);
-  const firstFrame = flow?.firstFrameUrl ?? selected.firstFrameUrl ?? asset?.normalizedFrameUrl;
+  const firstFrame = flow?.firstFrameUrl ?? selected.firstFrameUrl ?? (selected.reuseKeyframeFrom ? null : asset?.normalizedFrameUrl);
   const lastFrame = flow?.lastFrameUrl ?? selected.lastFrameUrl;
   const shotNumber = String(selected.index).padStart(2, "0");
   const stem = flow?.targetFilename.replace(/\.mp4$/i, "") ?? `shot-${shotNumber}`;
@@ -156,19 +253,21 @@ function FlowQueue({ shots }: { shots: ShotItem[] }) {
         </div>
       )}
 
-      <div className="flow-dialog-grid" data-two-frames={lastFrame ? true : undefined}>
-        <section className="flow-first-frame" aria-label={lastFrame ? "锁定首尾帧" : "锁定首帧"}>
+      {morph && <MorphFrames key={selected.id} shot={selected} disabled={waiting || Boolean(working)} />}
+      <div className="flow-dialog-grid" data-two-frames={!morph && lastFrame ? true : undefined} data-morph={morph || undefined}>
+        {!morph && <section className="flow-first-frame" aria-label={lastFrame ? "锁定首尾帧" : "锁定首帧"}>
           <FrameDownload url={firstFrame} label="首帧" filename={`${stem}-first-frame.jpg`} />
           {lastFrame && <FrameDownload url={lastFrame} label="尾帧" filename={`${stem}-last-frame.jpg`} />}
-          {!firstFrame && <p>请先为本镜绑定参考图。</p>}
-        </section>
+          {!firstFrame && <p>{selected.reuseKeyframeFrom ? "请先回传镜头 02 的景观尾帧 K3。" : "请先为本镜绑定参考图。"}</p>}
+        </section>}
 
         <div className="flow-instructions">
           <section className="flow-prompt-section" aria-label="Veo 英文提示词">
             <div className="flow-step-heading">
-              <h3>导演英文 Prompt</h3>
+              <h3>{morph ? "步骤 2 · 在 Flow 合成首尾帧" : "导演英文 Prompt"}</h3>
               <span>镜头 {shotNumber}{flow && ` · v${flow.revision}`}</span>
             </div>
+            {morph && <p className="studio-bridge-note">在 Google Flow 选择 <strong>Frames to Video</strong>，依次加入 K2、K3 与下方 Veo Prompt。</p>}
             <textarea readOnly aria-label="完整 Veo 英文提示词" value={flow?.compiledPrompt ?? selected.compiledPrompt} rows={5} />
             {flow && (
               <p className="studio-bridge-note">
@@ -176,14 +275,19 @@ function FlowQueue({ shots }: { shots: ShotItem[] }) {
               </p>
             )}
             <div className="studio-bridge-buttons">
+              {morph && !flow && <button type="button" className="studio-bridge-button studio-bridge-primary"
+                disabled={!canReserve || Boolean(working)} onClick={() => void reserveAgain(selected.id)}>
+                {working === selected.id && <LoaderCircle size={14} className="studio-bridge-spin" />}
+                {working === selected.id ? "正在准备任务包" : "准备视频任务包"}
+              </button>}
               <button type="button" className="studio-bridge-button" disabled={!flow?.compiledPrompt} onClick={() => {
                 if (flow?.compiledPrompt) void copy(flow.compiledPrompt, "Prompt 已复制");
               }}>
                 <Clipboard size={15} strokeWidth={1.5} /> 复制 Prompt
               </button>
-              <a href={FLOW_URL} target="_blank" rel="noreferrer" className="studio-bridge-button studio-bridge-primary">
+              {(!morph || flow) && <a href={FLOW_URL} target="_blank" rel="noreferrer" className="studio-bridge-button studio-bridge-primary">
                 打开 Google Flow <ArrowUpRight size={15} strokeWidth={1.5} />
-              </a>
+              </a>}
             </div>
           </section>
 
@@ -193,10 +297,13 @@ function FlowQueue({ shots }: { shots: ShotItem[] }) {
               {complete && <span className="flow-upload-ready"><Check size={13} strokeWidth={1.5} /> 已回传</span>}
             </div>
             {feedback && <p className="studio-bridge-note" role="status">{feedback}</p>}
-            {!flow && !error && (
+            {!flow && !canReserve && <p className="studio-bridge-note" role="status">
+              {morphFramesReady ? "K2 与 K3 已就绪。请在分镜带完成其余镜头首帧并通过画面检查，再回到这里送拍。" : "请先上传 K2 和 K3，再准备视频任务包。"}
+            </p>}
+            {!morph && !flow && canReserve && !error && (
               <p className="flow-watcher" role="status"><LoaderCircle className="studio-bridge-spin" size={14} strokeWidth={1.5} /> 正在准备镜头任务包</p>
             )}
-            {!flow && error && (
+            {!morph && !flow && canReserve && error && (
               <button type="button" className="studio-bridge-button" disabled={Boolean(working)} onClick={() => void reserveAgain(selected.id)}>
                 重试准备任务包
               </button>

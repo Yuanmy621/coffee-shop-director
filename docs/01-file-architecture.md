@@ -45,7 +45,7 @@ scripts/                             一键启动、环境检查及源码打包
 | `s2_director.py` | 四镜蓝图、转场与实际配乐相位对应的节拍时长建议 |
 | `s3_prompt_compiler.py` | 编译商品首帧提示词和要求无可辨认说话声的 Veo 镜头提示词 |
 | `s4_diagnosis.py` | 局部修复提示词及历史镜头回退 |
-| `s5_composer.py` | 根据已选 MP4 合成画面、四层声音和可选尾标 |
+| `ffmpeg_composer.py` | 合成已选分镜、咖啡原声、声桥、轻音乐和可选尾标 |
 | `google_flow_runner.py` | 分配版本与回传文件名，校验视频并发送 SSE |
 | `flow_playwright.py` | 根据显式选择在已登录的 Chrome 配置中尝试 Flow 拍摄 |
 
@@ -53,7 +53,7 @@ scripts/                             一键启动、环境检查及源码打包
 
 ## 存储与配置
 
-`COFFEE_STORAGE_ROOT` 默认为 `coffee-director-server/storage/`。项目快照保存在 `projects/`，原图与归一帧在 `raw/`、`normalized/`，监听目录为 `flow_inbox/`，版本视频和成片分别在 `shots/`、`exports/`。回传文件使用任务包给出的完整文件名，例如 `proj_<hex>_shot_1_v1.mp4`。导出工作文件随任务清理。
+`COFFEE_STORAGE_ROOT` 默认为 `coffee-director-server/storage/`。项目快照保存在 `projects/`，新照片和抠图在 `assets/`，正式首帧在 `normalized/`，监听目录为 `flow_inbox/`，版本视频和成片分别在 `shots/`、`exports/`。回传文件使用任务包给出的完整文件名，例如 `proj_<hex>_shot_1_<hex>_v1.mp4`。导出工作文件随任务清理。
 
 `COFFEE_AUDIO_ROOT` 默认为 `server/data/`。音频解析优先查找名录中的原版，随后读取 `_placeholders/`。静态 URL 只暴露名录中对应的音频文件。 [音频素材指南](../server/data/AUDIO_ASSETS_GUIDE.md)
 

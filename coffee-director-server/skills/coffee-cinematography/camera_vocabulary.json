@@ -9,7 +9,10 @@
     "service_medium": "medium service shot that retains the cup and the landing spot on the counter",
     "impact_close": "tight product close-up with space for a fast approach into the landing point",
     "two_cup_close": "medium close two-cup shot with the reference cup as the primary foreground anchor",
-    "pov_medium": "first-person medium shot holding the reference cup against a readable doorway and exterior"
+    "pov_medium": "first-person medium shot holding the reference cup against a readable doorway and exterior",
+    "spiral_pour_medium": "medium close-up holding the entire cup and slender stream",
+    "full_frame_fluid_macro": "edge-to-edge macro of the sweeping liquid ribbons and suspended droplets",
+    "nature_landscape_wide": "expansive landscape framing with a sweeping sunlit natural contour"
   },
   "angles": {
     "top_down_90": "directly overhead at 90 degrees with the cup rim parallel to the sensor",
@@ -20,8 +23,12 @@
     "over_shoulder": "over the barista's shoulder at serving height",
     "first_person_pov": "first-person point of view at natural walking height",
     "eye_level_front": "eye-level straight-on front angle with verticals upright",
+    "closeup_reference": "the original close-up reference angle with the same rim and cup perspective",
     "eye_level_three_quarter": "eye-level three-quarter side angle retaining the visible face and mark",
-    "low_front": "low frontal angle just above the table with the cup's silhouette clear"
+    "low_front": "low frontal angle just above the table with the cup's silhouette clear",
+    "angle_45_pour": "45-degree high angle looking inside the cup and following the stream",
+    "aerial_macro": "aerial macro angle facing the full-frame liquid vortex",
+    "aerial_terrace": "a wide aerial view descending toward the natural terrace edge"
   },
   "movements": {
     "overhead_micro_push": "one subtle overhead push toward the contact point, maintaining a fixed overhead orientation",
@@ -34,7 +41,11 @@
     "short_motivated_follow": "one brief lateral follow that tracks the primary cup through the point of contact",
     "first_person_walk": "one forward stabilized tracking motion following the natural first-person pace",
     "motivated_push_in": "one measured push-in toward the visible liquid motion with a stable focus target",
-    "rack_focus_bokeh": "stationary camera with one smooth focus pull from the reference subject into soft background bokeh"
+    "rack_focus_bokeh": "stationary camera with one smooth focus pull from the reference subject into soft background bokeh",
+    "clockwise_spiral_push": "a clockwise spiraling push into the drink until the liquid fills the frame",
+    "clockwise_rise_glide": "a pullback rising from the clockwise macro liquid vortex into an aerial glide",
+    "aerial_terrace_glide": "a smooth aerial-to-terrace descent into soft sunlit bokeh",
+    "rack_focus_hero_push": "a gentle focus pull from sunlit bokeh to the authentic cup with a calm push-in"
   },
   "angle_cycle": [
     "eye_level_front",

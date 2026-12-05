@@ -18,6 +18,8 @@
   --accent-matcha: #2E7D4F;
   --accent-amber: #C47A1E;
   --accent-berry: #C93B2B;
+  --accent-nature: #3F6F58;
+  --accent-lake: #B64765;
   --accent-active: var(--accent-matcha);
   --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Inter Variable", Inter, "Hiragino Sans GB", sans-serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Inter Variable", Inter, "Hiragino Sans GB", sans-serif;
@@ -34,6 +36,14 @@
 
 :root[data-theme="warm_film"] { --accent-active: var(--accent-amber); }
 :root[data-theme="flash_promo"] { --accent-active: var(--accent-berry); }
+:root[data-theme="nature_morph"] {
+  --accent-active: var(--accent-nature);
+  --accent-morning: #C7A672;
+}
+:root[data-theme="watermelon_salt_lake"] {
+  --accent-active: var(--accent-lake);
+  --accent-morning: #CB9685;
+}
 :root[data-stage="edit"] {
   --shell-line: rgba(255, 255, 255, 0.1);
   --shell-ink: #F5F5F7;

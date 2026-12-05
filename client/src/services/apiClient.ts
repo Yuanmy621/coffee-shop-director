@@ -1,14 +1,16 @@
 import Ajv from "ajv/dist/2020";
 import studioSchema from "../../../coffee-director-server/app/studio.schema.json";
 import type {
-  AssetItem, AudioCatalog, CameraPreset, ClipResult, DiagnosisId, Provider, ShotItem, StudioBrief, StudioJob,
+  AssetItem, AssetProfilePatch, AudioCatalog, CameraPreset, ClipResult, DiagnosisId, KeyframeRole, Provider, ShotItem, StudioBrief, StudioJob,
   StudioFlowPackage, StudioProject, StudioProjectEvent,
 } from "@/types/studio";
-import { cinematicDirection, compileLocalShot, compileLocalStoryboard, nextLocalCameraAngle, planLocally, planTransitions, suggestBeatDurations } from "@/lib/studio";
+import { cinematicDirection, compileLocalShot, nextLocalCameraAngle, planLocally, planTransitions, suggestBeatDurations } from "@/lib/studio";
 import {
-  backendOrigin, diagnosisTag, mapAsset, mapAudioCatalog, mapClip, mapFlowPackage, mapJob, mapShot, mapTransition, mediaUrl,
+  backendOrigin, diagnosisTag, mapAsset, mapAudioCatalog, mapClip, mapFlowPackage, mapJob, mapKeyframeQC, mapKeyframes,
+  mapShot, mapTransition, mediaUrl,
   runnerMode, serverAsset, serverAudio, serverBrief,
-  type ServerAsset, type ServerAudioCatalog, type ServerJob, type ServerProject, type ServerShot, type ServerShootPackage,
+  type ServerAsset, type ServerAudioCatalog, type ServerJob, type ServerKeyframePreparation, type ServerKeyframeQC,
+  type ServerProject, type ServerShot, type ServerShootPackage,
   type ServerTransition,
 } from "./studioProjectProtocol";
 
@@ -93,9 +95,10 @@ async function withOffline<T>(online: () => Promise<T>, local: () => T | Promise
   }
 }
 
-function postFile<T>(path: string, file: File) {
+function postFile<T>(path: string, file: File, fields?: Record<string, string>) {
   const data = new FormData();
   data.set("file", file);
+  for (const [name, value] of Object.entries(fields ?? {})) data.set(name, value);
   return request<T>(path, data);
 }
 
@@ -117,47 +120,11 @@ async function normalizeLocally(file: File): Promise<AssetItem> {
   } catch {
     throw new Error("无法读取这张图片，请使用 JPG、PNG 或 WebP。");
   }
-  const canvas = document.createElement("canvas");
-  canvas.width = 1080;
-  canvas.height = 1920;
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("浏览器暂时无法处理图片。");
-  const ratio = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
-  const width = image.naturalWidth * ratio;
-  const height = image.naturalHeight * ratio;
-  context.fillStyle = "#e9ddc8";
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
-
-  const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
-  const palette = new Map<string, { count: number; rgb: number[] }>();
-  let luma = 0;
-  let samples = 0;
-  for (let i = 0; i < data.length; i += 4 * 257) {
-    const rgb = [data[i], data[i + 1], data[i + 2]];
-    luma += rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
-    samples += 1;
-    const key = rgb.map((channel) => channel >> 5).join(",");
-    const bucket = palette.get(key);
-    if (bucket) {
-      bucket.count++;
-      rgb.forEach((value, index) => { bucket.rgb[index] += value; });
-    } else {
-      palette.set(key, { count: 1, rgb });
-    }
-  }
-  const dominantColors = [...palette.values()]
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 3)
-    .map(({ rgb, count }) => `#${rgb.map((channel) => Math.round(channel / count).toString(16).padStart(2, "0")).join("")}`);
-  const average = luma / samples;
   return {
     id: crypto.randomUUID(), name: file.name, originalUrl,
-    normalizedFrameUrl: canvas.toDataURL("image/jpeg", .89), useNormalized: true,
-    visionTags: {
-      cupType: "商品参考图", dominantColors,
-      lighting: average > 165 ? "明亮柔光" : average < 98 ? "低调光线" : "自然中间调",
-    },
+    normalizedFrameUrl: originalUrl, useNormalized: false, awaitingProcessing: true,
+    qualityWarnings: ["原图已保存，连接本地媒体服务后可抠图、取色和准备首帧。"],
+    visionTags: { cupType: "商品参考图", dominantColors: [], lighting: "等待素材处理" },
   };
 }
 
@@ -502,6 +469,13 @@ function command<T>(project: StudioProject, action: (id: string) => Promise<T>, 
   }));
 }
 
+function keyframeCommand<T>(action: (projectId: string) => Promise<T>, sync = false) {
+  return withOffline(
+    () => sync ? command(projectContext(), action) : queueOperation(() => withProject(projectContext(), action)),
+    () => { throw new Error("请启动本地媒体服务后再处理首帧。"); },
+  );
+}
+
 function direction(shot: ServerShot): ShotDirection {
   const {
     directorIntent, compiledPrompt, compiledKeyframePrompt, cameraPreset, cameraMovement, cameraAngle,
@@ -620,21 +594,6 @@ async function generateOffline(provider: Provider, shot: ShotItem, onProgress: (
   return { videoClipUrl: `/demo/clips/shot_${clipIndex}.mp4`, durationSec: 8, provider: "mock" };
 }
 
-function localFlowPackage(project: StudioProject, shotId: string): StudioFlowPackage {
-  const shot = compileLocalStoryboard(project, project.shots, project.assets, undefined, { preserveDrafts: true })
-    .find((item) => item.id === shotId);
-  if (!shot) throw new Error("工作室中找不到这段分镜。");
-  const image = project.assets.find((asset) => asset.id === shot.referenceAssetId);
-  return {
-    projectId: "", shotId, revision: shot.revisionHistory.length + 1,
-    firstFrameUrl: shot.firstFrameUrl || image?.normalizedFrameUrl || null, lastFrameUrl: shot.lastFrameUrl || null,
-    compiledPrompt: shot.compiledPrompt, recommendedClipSec: shot.durationSec <= 4 ? 4 : 6,
-    targetFilename: `shot_${shot.index}_v${shot.revisionHistory.length + 1}.mp4`,
-    generationMode: shot.lastFrameUrl ? "first_last_frame" : "image_to_video",
-    provider: "google_flow_bridge", model: "Veo 3.1", watching: false,
-  };
-}
-
 export const studioApi = {
   bindProject(getProject: () => StudioProject) { boundProject = getProject; },
   listenProject,
@@ -647,6 +606,32 @@ export const studioApi = {
     })),
     () => normalizeLocally(file),
   ),
+  prepareKeyframes: () => keyframeCommand(async (id) => mapKeyframes(checked("KeyframePreparationResult",
+    await request<ServerKeyframePreparation>(`${projectPath(id)}/prepare-keyframes`, {}),
+  )), true),
+  uploadKeyframe: (shotId: string, file: File, role?: KeyframeRole) => keyframeCommand(async (id) => mapKeyframes(checked("KeyframePreparationResult",
+    await postFile<ServerKeyframePreparation>(`${shotPath(id, shotId)}/upload-keyframe`, file, role && { frame_role: role }),
+  ))),
+  checkKeyframes: () => keyframeCommand(async (id) => mapKeyframeQC(checked("KeyframeQCReport",
+    await request<ServerKeyframeQC>(`${projectPath(id)}/qc-keyframes`, {}),
+  ))),
+  autoAlignKeyframe: (shotId: string, referenceShotId?: string) => keyframeCommand(async (id) => mapKeyframes(
+    checked("KeyframePreparationResult", await request<ServerKeyframePreparation>(`${shotPath(id, shotId)}/auto-align`, {
+      reference_shot_id: referenceShotId,
+    })),
+  )),
+  updateAssetProfile: (assetId: string, patch: AssetProfilePatch) => keyframeCommand(async (id) => {
+    await request<ServerAsset>(`${projectPath(id)}/assets/${encodeURIComponent(assetId)}`, {
+      camera_angle: patch.cameraAngle, drink_state: patch.drinkState, has_visible_logo: patch.hasVisibleLogo,
+      cup_geometry: patch.cupGeometry, liquid_visual: patch.liquidVisual,
+    }, undefined, "PATCH");
+    const updated = await readProject(id);
+    return {
+      assets: updated.assets.map(mapAsset), shots: updated.shots.map(mapShot),
+      transitions: updated.transitions.map(mapTransition),
+      keyframeQc: updated.keyframe_qc ? mapKeyframeQC(updated.keyframe_qc) : null,
+    };
+  }, true),
   plan: (brief: StudioBrief, assets: AssetItem[]) => withOffline(
     () => command({ ...projectContext(), ...brief, assets }, async (id) => {
       const result = checked("StoryboardResult", await request<{ shots: ServerShot[]; transitions: ServerTransition[] }>(
@@ -694,18 +679,19 @@ export const studioApi = {
     const draft = projectContext(project);
     return withOffline(
       () => command(draft, async (id) => mapFlowPackage((await startClip(id, shotId, "google_flow_bridge")).shoot_package)),
-      () => localFlowPackage(draft, shotId),
+      () => { throw new Error("请连接本地媒体服务，并通过四镜首帧体检后再送拍。"); },
     );
   },
   async generateClip(
     provider: Exclude<Provider, "google_flow_bridge">, shot: ShotItem, _asset: AssetItem | undefined,
     onProgress: (progress: number) => void, project?: StudioProject,
   ): Promise<ClipResult> {
+    const draft = projectContext(project);
     let started;
     try {
-      started = await command(projectContext(project), async (id) => ({ id, result: await startClip(id, shot.id, provider) }));
+      started = await command(draft, async (id) => ({ id, result: await startClip(id, shot.id, provider) }));
     } catch (error) {
-      if (error instanceof OfflineError) return generateOffline(provider, shot, onProgress);
+      if (error instanceof OfflineError && draft.style !== "nature_morph") return generateOffline(provider, shot, onProgress);
       throw error;
     }
     const { id, result } = started;

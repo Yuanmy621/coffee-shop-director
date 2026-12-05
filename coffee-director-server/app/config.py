@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .schemas import RunnerMode
@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     coffee_fonts_root: Path = WORKSPACE / "server" / "assets" / "fonts"
     coffee_audio_root: Path = WORKSPACE / "server" / "data"
     coffee_legacy_root: Path = WORKSPACE / "server" / "storage"
+    rembg_model: str = "u2net"
+    gemini_vision_api_key: SecretStr | None = None
+    gemini_vision_model: str | None = None
+    gemini_vision_timeout_sec: float = Field(default=8, gt=0, le=45)
     flow_runner_mode: RunnerMode = "flow_bridge"
     flow_chrome_profile: Path | None = None
     flow_project_url: str | None = None

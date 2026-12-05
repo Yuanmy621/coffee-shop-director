@@ -20,7 +20,7 @@ FILES = (
 )
 TREES = (
     "client/src", "client/public", "docs", "scripts", "server/assets/fonts", "server/data", "server/scripts",
-    "coffee-director-server/app", "coffee-director-server/skills",
+    "coffee-director-server/app", "coffee-director-server/skills", "coffee-director-server/tests",
 )
 SOURCE_SUFFIXES = {
     ".css", ".jpg", ".json", ".md", ".mp3", ".mp4", ".py", ".sh",

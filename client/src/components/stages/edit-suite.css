@@ -145,11 +145,11 @@
 }
 
 .edit-end-card-title {
-  top: 79.6875%;
+  top: 81%;
 }
 
 .edit-end-card > .edit-end-card-subtext {
-  top: 83.96%;
+  top: 85.26%;
   opacity: 0.85;
   -webkit-text-stroke-width: 0.185cqw;
 }
@@ -247,7 +247,7 @@
 
 .edit-timeline {
   display: grid;
-  grid-template-columns: minmax(85px, 114px) minmax(0, 1fr);
+  grid-template-columns: 148px minmax(0, 1fr);
   height: 144px;
   min-width: 0;
   padding: 5px 19px 8px 16px;
@@ -444,10 +444,14 @@
   transition: background-color 140ms ease, color 140ms ease;
 }
 
-.edit-cut-button:hover,
+.edit-cut-button:not([data-fixed]):hover,
 .edit-cut-button[data-state="open"] {
   color: #21170f;
   background: #e3af85;
+}
+.edit-cut-button[data-fixed] {
+  display: inline-flex;
+  align-items: center;
 }
 
 .edit-cut-options {
@@ -1012,7 +1016,13 @@
   .edit-timeline {
     padding-left: 8px;
     padding-right: 8px;
-    grid-template-columns: 82px minmax(0, 1fr);
+    grid-template-columns: 94px minmax(0, 1fr);
+  }
+
+  .edit-track-label {
+    padding-right: 4px;
+    white-space: normal;
+    line-height: 1.15;
   }
 
   .edit-track-label small {

@@ -1,4 +1,4 @@
-import { Aperture, ChevronDown, CupSoda, Headphones, Link2, Music2, Pause, RotateCcw, Sparkles, Waves, X } from "lucide-react";
+import { Aperture, ChevronDown, CupSoda, Headphones, Link2, Mountain, Music2, Pause, RotateCcw, Sparkles, Waves, X } from "lucide-react";
 import { motion } from "motion/react";
 import { memo, useState } from "react";
 import { SPRING_STAGE } from "@/lib/motion";
@@ -12,6 +12,7 @@ const diagnosisOptions = [
   { id: "lighting_flat", label: "光影不够透亮", icon: Sparkles },
   { id: "alternate_angle", label: "换一种镜头视角", icon: Aperture },
   { id: "transition_jarring", label: "和前后镜头接得生硬", icon: Link2 },
+  { id: "morph_abrupt", label: "液体化境过渡太生硬", icon: Mountain },
 ] as const;
 
 interface DiagnosisDrawerProps {
@@ -32,6 +33,9 @@ export const DiagnosisDrawer = memo(function DiagnosisDrawer({
   const audio = useStudioStore((state) => state.audio);
   const provider = useStudioStore((state) => state.provider);
   const style = useStudioStore((state) => state.style);
+  const natureMorph = style === "nature_morph";
+  const keyframesReady = useStudioStore((state) => state.keyframeQc?.ready === true);
+  const options = diagnosisOptions.filter(({ id }) => id !== "morph_abrupt" || (natureMorph && shot?.role === "detail_morph"));
   const productName = useStudioStore((state) => state.productName);
   const promoText = useStudioStore((state) => state.promoText);
   const setBrief = useStudioStore((state) => state.setBrief);
@@ -41,7 +45,7 @@ export const DiagnosisDrawer = memo(function DiagnosisDrawer({
   const [showAll, setShowAll] = useState(false);
   const [reasonFor, setReasonFor] = useState<{ shotId: string; id: DiagnosisId } | null>(null);
   const [submittingFor, setSubmittingFor] = useState<string | null>(null);
-  const reason = reasonFor?.shotId === shot?.id ? reasonFor?.id : null;
+  const reason = reasonFor?.shotId === shot?.id && options.some(({ id }) => id === reasonFor?.id) ? reasonFor?.id : null;
   const submitting = submittingFor === shot?.id;
   const working = shot?.status === "generating" || (shot?.status === "queued" && provider !== "google_flow_bridge");
   const recommended = catalog.bgmCatalog.filter(({ styleTags }) => styleTags.includes(style));
@@ -53,7 +57,7 @@ export const DiagnosisDrawer = memo(function DiagnosisDrawer({
   const maxHook = knownDuration ? Math.max(hook, Math.floor((knownDuration - 0.2) * 10) / 10) : Math.max(hook, 24);
 
   async function retake() {
-    if (!shot || !reason || working || submitting) return;
+    if (!shot || !reason || working || submitting || (natureMorph && !keyframesReady)) return;
     setSubmittingFor(shot.id);
     try {
       await generateShot(shot.id, reason);
@@ -159,11 +163,11 @@ export const DiagnosisDrawer = memo(function DiagnosisDrawer({
                 <input type="text" maxLength={48} value={productName}
                   onChange={(event) => setBrief({ productName: event.target.value })} />
               </label>
-              <label className="diagnosis-field">
+              {!natureMorph && <label className="diagnosis-field">
                 <span>优惠副标</span>
                 <input type="text" maxLength={80} value={audio.endCardSubtext ?? promoText}
                   onChange={(event) => setAudio({ endCardSubtext: event.target.value })} />
-              </label>
+              </label>}
             </div>
           )}
         </section>
@@ -173,7 +177,7 @@ export const DiagnosisDrawer = memo(function DiagnosisDrawer({
             <h3 id="diagnosis-retake-title"><RotateCcw size={16} strokeWidth={1.5} /> 单镜头诊断重拍</h3>
             <p>选择画面问题，只重拍这一镜。</p>
             <div className="diagnosis-options" role="group" aria-label="重拍原因">
-              {diagnosisOptions.map(({ id, label, icon: Icon }) => (
+              {options.map(({ id, label, icon: Icon }) => (
                 <button key={id} type="button" aria-pressed={reason === id} className="diagnosis-chip"
                   onClick={() => setReasonFor({ shotId: shot.id, id })}>
                   <Icon size={14} strokeWidth={1.5} /> {label}
@@ -182,7 +186,7 @@ export const DiagnosisDrawer = memo(function DiagnosisDrawer({
             </div>
             {reason === "transition_jarring" && <p>入镜和离镜会沿用相邻镜头的运动方向与视线落点。</p>}
             {shot.error && <p role="alert" className="diagnosis-error">{shot.error}</p>}
-            <button type="button" className="diagnosis-retake" disabled={submitting || working || !reason} onClick={() => void retake()}>
+            <button type="button" className="diagnosis-retake" disabled={submitting || working || !reason || (natureMorph && !keyframesReady)} onClick={() => void retake()}>
               {working ? `正在重拍 · ${Math.round(shot.progress)}%` : submitting ? "正在准备…" : provider === "google_flow_bridge" ? "准备 Flow 重拍" : "重拍本镜"}
             </button>
           </section>

@@ -44,7 +44,7 @@ from app.media import MediaError, run_command
 async def main():
     settings = Settings()
     print(f"Python {sys.version.split()[0]} · FastAPI :{settings.server_port}")
-    required = {"drawtext", "loudnorm", "amix", "adelay", "xfade", "boxblur", "gblur", "atempo"}
+    required = {"overlay", "fade", "loudnorm", "amix", "adelay", "xfade", "boxblur", "convolution", "gblur", "atempo"}
     try:
         filters = (await run_command(settings.ffmpeg_bin, "-hide_banner", "-filters", timeout=12)).decode()
         codecs = (await run_command(settings.ffmpeg_bin, "-hide_banner", "-encoders", timeout=12)).decode()

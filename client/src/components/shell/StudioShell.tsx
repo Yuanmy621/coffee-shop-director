@@ -10,6 +10,7 @@ import { CopilotRail } from "@/components/copilot/CopilotRail";
 import { AtelierStage } from "@/components/stages/AtelierStage";
 import { EditSuiteStage } from "@/components/stages/EditSuiteStage";
 import { StoryboardStage } from "@/components/stages/StoryboardStage";
+import { selectedStyleOption } from "@/lib/studio";
 import { SPRING_STAGE } from "@/lib/motion";
 import { useStudioStore } from "@/stores/useStudioStore";
 import { FloatingModeDock } from "./FloatingModeDock";
@@ -28,7 +29,7 @@ const readViewport = () => matchMedia(compactQuery).matches;
 
 export function StudioShell() {
   const mode = useStudioStore((state) => state.activeMode);
-  const style = useStudioStore((state) => state.style);
+  const style = useStudioStore(selectedStyleOption).id;
   const copilotOpen = useStudioStore((state) => state.copilotOpen);
   const setCopilotOpen = useStudioStore((state) => state.setCopilotOpen);
   const panel = useRef<ImperativePanelHandle>(null);

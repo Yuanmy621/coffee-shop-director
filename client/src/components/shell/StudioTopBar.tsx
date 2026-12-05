@@ -2,9 +2,10 @@ import { ArrowUpRight, Check, Coffee, Download, PanelLeftClose, PanelLeftOpen, S
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { STYLE_OPTIONS } from "@/lib/studio";
+import { NATURE_PROFILE_LABELS, usesSaltLakeRenderer } from "@/lib/natureMorph";
+import { selectedStyleOption, STYLE_OPTIONS } from "@/lib/studio";
 import { useStudioStore } from "@/stores/useStudioStore";
-import type { RunnerProvider } from "@/types/studio";
+import type { NatureMorphProfile, RunnerProvider } from "@/types/studio";
 
 const durations = [15, 20, 25, 30];
 const providers: { id: RunnerProvider; label: string; short: string; note: string }[] = [
@@ -16,6 +17,8 @@ const providers: { id: RunnerProvider; label: string; short: string; note: strin
 function ProductFields({ close }: { close: () => void }) {
   const name = useStudioStore((state) => state.productName);
   const sellingPoints = useStudioStore((state) => state.sellingPoints);
+  const style = useStudioStore((state) => state.style);
+  const natureProfile = useStudioStore((state) => state.natureMorphProfileOverride);
   const setBrief = useStudioStore((state) => state.setBrief);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -23,13 +26,22 @@ function ProductFields({ close }: { close: () => void }) {
     const productName = String(form.get("productName")).trim();
     if (!productName) return;
     const points = String(form.get("points")).split(/[\n,，、]+/).map((point) => point.trim()).filter(Boolean);
-    setBrief({ productName, sellingPoints: points });
+    const profile = String(form.get("natureMorphProfile") ?? "");
+    setBrief({ productName, sellingPoints: points, ...(style === "nature_morph" && {
+      natureMorphProfileOverride: profile in NATURE_PROFILE_LABELS ? profile as NatureMorphProfile : null,
+    }) });
     close();
   }
   return (
     <form onSubmit={submit} className="studio-popover__form">
       <label>商品名称<input name="productName" required maxLength={48} defaultValue={name} /></label>
       <label>商品卖点<textarea name="points" rows={3} maxLength={180} defaultValue={sellingPoints.join("\n")} /></label>
+      {style === "nature_morph" && (
+        <label>化境地貌<select name="natureMorphProfile" defaultValue={natureProfile ?? ""}>
+          <option value="">按风味和主色自动匹配</option>
+          {Object.entries(NATURE_PROFILE_LABELS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </select></label>
+      )}
       <Button type="submit" variant="primary">保存商品</Button>
     </form>
   );
@@ -59,7 +71,8 @@ export function StudioTopBar({ onCommand, copilotOpen, toggleCopilot }: {
   toggleCopilot: () => void;
 }) {
   const name = useStudioStore((state) => state.productName);
-  const style = useStudioStore((state) => state.style);
+  const currentStyle = useStudioStore(selectedStyleOption);
+  const saltLake = useStudioStore(usesSaltLakeRenderer);
   const duration = useStudioStore((state) => state.targetDurationSec);
   const promo = useStudioStore((state) => state.promoText);
   const provider = useStudioStore((state) => state.provider);
@@ -69,8 +82,10 @@ export function StudioTopBar({ onCommand, copilotOpen, toggleCopilot }: {
   const setExportOpen = useStudioStore((state) => state.setExportOpen);
   const [open, setOpen] = useState<MetadataField>(null);
 
-  const currentStyle = STYLE_OPTIONS.find((item) => item.id === style) || STYLE_OPTIONS[0];
-  const currentProvider = providers.find((item) => item.id === provider) || providers[0];
+  const modes = saltLake ? providers.map((item) => item.id === "mock" ? {
+    ...item, short: "本地转场", label: "本地转场", note: "用关键帧运镜，将杯中液纹形变为盐湖岸线",
+  } : item) : providers;
+  const currentProvider = modes.find((item) => item.id === provider) || modes[0];
   const close = () => setOpen(null);
   const popover = (field: NonNullable<MetadataField>) => ({
     open: open === field,
@@ -100,10 +115,10 @@ export function StudioTopBar({ onCommand, copilotOpen, toggleCopilot }: {
           <PopoverContent aria-label="视觉风格">
             <div className="studio-popover__choices">
               {STYLE_OPTIONS.map((item) => (
-                <button type="button" key={item.id} className="studio-choice" aria-pressed={style === item.id} onClick={() => { setStyle(item.id); close(); }}>
+                <button type="button" key={item.id} className="studio-choice" aria-pressed={currentStyle.id === item.id} onClick={() => { setStyle(item.id); close(); }}>
                   <i className="studio-theme-dot" style={{ backgroundColor: item.color }} />
                   <span><strong>{item.label}</strong><small>{item.description}</small></span>
-                  {style === item.id && <Check size={15} strokeWidth={1.5} />}
+                  {currentStyle.id === item.id && <Check size={15} strokeWidth={1.5} />}
                 </button>
               ))}
             </div>
@@ -134,7 +149,7 @@ export function StudioTopBar({ onCommand, copilotOpen, toggleCopilot }: {
           <PopoverTrigger asChild><button type="button" className="studio-chip studio-provider" aria-label={`生成模式 · ${currentProvider.label}`}><i /><span>{currentProvider.short}</span></button></PopoverTrigger>
           <PopoverContent align="end" aria-label="生成模式">
             <div className="studio-popover__choices">
-              {providers.map((item) => (
+              {modes.map((item) => (
                 <button key={item.id} type="button" className="studio-choice" aria-pressed={provider === item.id} onClick={() => { setProvider(item.id); close(); }}>
                   <span><strong>{item.label}</strong><small>{item.note}</small></span>
                   {provider === item.id && <Check size={15} strokeWidth={1.5} />}

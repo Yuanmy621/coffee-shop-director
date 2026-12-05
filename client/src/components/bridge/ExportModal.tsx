@@ -1,10 +1,10 @@
 import { Check, Clipboard, Download, Film, LoaderCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { assetFrame, makeSocialCopy } from "@/lib/studio";
+import { assetFrame, makeSocialCopy, shotVisualSource } from "@/lib/studio";
 import { makeDownload, studioApi } from "@/services/apiClient";
 import { useStudioStore } from "@/stores/useStudioStore";
-import type { StudioJob, StudioProject } from "@/types/studio";
+import type { Provider, ShotItem, StudioJob, StudioProject } from "@/types/studio";
 import { useAudioCatalog } from "../timeline/audio-scene";
 import { StudioDialog } from "./StudioDialog";
 
@@ -16,18 +16,35 @@ const renderStages = [
 ] as const;
 
 const sourceLabels: Partial<Record<string, string>> = {
-  mock: "图片推拉（静帧演示）",
+  mock: "本地生成",
+  demo_still: "图片推拉（静帧演示）",
+  salt_lake_morph: "本地转场（关键帧运镜与液纹形变）",
   google_flow_bridge: "Google Flow (Veo 3.1)",
   flow_playwright: "Google Flow 自动拍摄 (Veo 3.1)",
   veo_api: "Veo API 历史镜头",
 };
 
+function exportSources(shots: ShotItem[], reported?: Provider[] | null) {
+  const visual = [...new Set(shots.map(shotVisualSource))];
+  if (!reported?.length) return visual;
+  const local = visual.filter((source) => source === "demo_still" || source === "salt_lake_morph" || source === "mock");
+  return reported.flatMap((source): string[] => source === "mock" && local.length ? local : [source]);
+}
+
+function outputLabel(sources: string[]) {
+  if (sources.length === 1) {
+    if (sources[0] === "salt_lake_morph") return "本地转场成片";
+    if (sources[0] === "demo_still") return "静帧演示";
+  }
+  return "成片";
+}
+
 function deliveryFingerprint(project: Pick<StudioProject, "productName" | "promoText" | "assets" | "shots" | "audio" | "transitions">) {
   return JSON.stringify([
     project.productName, project.promoText, project.audio, project.transitions,
     project.assets.map(({ id, useNormalized }) => [id, useNormalized]),
-    project.shots.map(({ id, referenceAssetId, durationSec, sfxId, transitionPreset, versionId }) =>
-      [id, referenceAssetId, durationSec, sfxId, transitionPreset, versionId]),
+    project.shots.map(({ id, referenceAssetId, durationSec, sfxId, transitionPreset, versionId, videoClipUrl }) =>
+      [id, referenceAssetId, durationSec, sfxId, transitionPreset, versionId, videoClipUrl]),
   ]);
 }
 
@@ -73,11 +90,11 @@ export function ExportModal() {
   const canRender = shots.length > 0 && shots.every((shot) => shot.videoClipUrl || assets.some((asset) => asset.id === shot.referenceAssetId));
   const progress = currentJob ? Math.max(0, Math.min(100, currentJob.progress)) : 0;
   const stageIndex = currentJob?.status === "ready" ? renderStages.length : renderStages.findIndex(([stage]) => stage === currentJob?.stage);
-  const sources = currentJob?.sources?.length
-    ? currentJob.sources
-    : [...new Set(shots.map((shot) => shot.videoClipUrl ? shot.source ?? "mock" : "mock"))];
-  const staticOnly = sources.length === 1 && sources[0] === "mock";
-  const exportLabel = staticOnly ? "静帧演示" : "成片";
+  const sources = exportSources(shots, currentJob?.sources);
+  const exportLabel = outputLabel(sources);
+  const hasSaltLake = sources.includes("salt_lake_morph");
+  const description = exportLabel === "本地转场成片" ? "合成关键帧运镜、液纹形变与湖畔归杯，导出竖屏 MP4。"
+    : exportLabel === "静帧演示" ? "用图片推拉验证分镜、氛围混音和竖屏 MP4 导出。" : "合成为竖屏 MP4，并携带门店发布文案。";
   const track = catalog.bgmCatalog.find(({ id }) => id === audio.bgmTrackId);
   const plannedMusicCredit = track?.fileExists && audio.bgmVolume > 0
     ? track.attribution || (track.placeholder ? "本地占位音轨" : `${track.title} by ${track.artist} · ${track.license}`)
@@ -100,8 +117,7 @@ export function ExportModal() {
       const result = await studioApi.renderProject(project, setJob, controller.signal);
       setJob(result);
       if (!result.videoUrl) throw new Error(result.message || "服务未返回成片，请重新合成。");
-      const renderedSources = result.sources?.length ? result.sources : sources;
-      toast.success(renderedSources.length === 1 && renderedSources[0] === "mock" ? "静帧演示已合成" : "成片已合成");
+      toast.success(`${outputLabel(exportSources(project.shots, result.sources))}已合成`);
     } catch (problem) {
       if (!controller.signal.aborted) setError(problem instanceof Error ? problem.message : "成片合成失败，请重试。");
     } finally {
@@ -127,7 +143,7 @@ export function ExportModal() {
       open={open}
       dark={dark}
       title={`导出${exportLabel}`}
-      description={staticOnly ? "用图片推拉验证分镜、氛围混音和竖屏 MP4 导出。" : "合成为竖屏 MP4，并携带门店发布文案。"}
+      description={description}
       onClose={() => setOpen(false)}
     >
       <div className="export-dialog-body studio-dialog-scroll">
@@ -149,7 +165,7 @@ export function ExportModal() {
                   {renderStages.map(([stage, label], index) => (
                     <li key={stage} data-complete={index < stageIndex} data-current={index === stageIndex}>
                       {index < stageIndex ? <Check size={12} strokeWidth={1.5} /> : <i />}
-                      {label}
+                      {hasSaltLake && stage === "mix" ? "混合配乐、环境音与声桥" : label}
                     </li>
                   ))}
                 </ol>

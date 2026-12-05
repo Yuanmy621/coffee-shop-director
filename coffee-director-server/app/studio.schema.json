@@ -1,6 +1,39 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$defs": {
+    "AlignmentRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "reference_shot_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Shot Id"
+        },
+        "project_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Project Id"
+        }
+      },
+      "title": "AlignmentRequest",
+      "type": "object"
+    },
     "Asset": {
       "properties": {
         "asset_id": {
@@ -55,7 +88,6 @@
             "type": "string"
           },
           "maxItems": 3,
-          "minItems": 1,
           "title": "Dominant Palette",
           "type": "array"
         },
@@ -105,6 +137,190 @@
           "default": false,
           "title": "Liquid Visual Confirmed",
           "type": "boolean"
+        },
+        "original_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Url"
+        },
+        "cutout_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cutout Url"
+        },
+        "mask_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mask Url"
+        },
+        "dominant_lab": {
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 3,
+          "title": "Dominant Lab",
+          "type": "array"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bbox"
+        },
+        "cup_aspect_ratio": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cup Aspect Ratio"
+        },
+        "centroid": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Centroid"
+        },
+        "quality_report": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImageQualityReport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "quality_warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Quality Warnings",
+          "type": "array"
+        },
+        "cutout_engine": {
+          "anyOf": [
+            {
+              "enum": [
+                "rembg",
+                "grabcut_fallback",
+                "source_alpha"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cutout Engine"
+        },
+        "asset_profile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AssetProfile"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -134,6 +350,222 @@
         "assets"
       ],
       "title": "AssetNormalizationResult",
+      "type": "object"
+    },
+    "AssetProfile": {
+      "properties": {
+        "asset_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,90}$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "camera_angle": {
+          "default": "eye_level",
+          "enum": [
+            "eye_level",
+            "angle_45",
+            "top_down",
+            "closeup"
+          ],
+          "title": "Camera Angle",
+          "type": "string"
+        },
+        "drink_state": {
+          "default": "finished_hero",
+          "enum": [
+            "finished_hero",
+            "in_making",
+            "multi_cup",
+            "store_scene"
+          ],
+          "title": "Drink State",
+          "type": "string"
+        },
+        "has_visible_logo": {
+          "default": true,
+          "title": "Has Visible Logo",
+          "type": "boolean"
+        },
+        "cup_geometry": {
+          "maxLength": 1600,
+          "title": "Cup Geometry",
+          "type": "string"
+        },
+        "liquid_visual": {
+          "maxLength": 1600,
+          "title": "Liquid Visual",
+          "type": "string"
+        },
+        "dominant_palette": {
+          "items": {
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Dominant Palette",
+          "type": "array"
+        },
+        "dominant_lab": {
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 3,
+          "title": "Dominant Lab",
+          "type": "array"
+        },
+        "cutout_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cutout Url"
+        },
+        "mask_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mask Url"
+        },
+        "original_url": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Original Url",
+          "type": "string"
+        },
+        "quality_warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Quality Warnings",
+          "type": "array"
+        },
+        "classification_source": {
+          "default": "heuristic",
+          "enum": [
+            "heuristic",
+            "gemini",
+            "manual"
+          ],
+          "title": "Classification Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "asset_id",
+        "cup_geometry",
+        "liquid_visual",
+        "original_url"
+      ],
+      "title": "AssetProfile",
+      "type": "object"
+    },
+    "AssetTagPatch": {
+      "additionalProperties": false,
+      "properties": {
+        "cup_geometry": {
+          "anyOf": [
+            {
+              "maxLength": 1600,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cup Geometry"
+        },
+        "liquid_visual": {
+          "anyOf": [
+            {
+              "maxLength": 1600,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Liquid Visual"
+        },
+        "camera_angle": {
+          "anyOf": [
+            {
+              "enum": [
+                "eye_level",
+                "angle_45",
+                "top_down",
+                "closeup"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Camera Angle"
+        },
+        "drink_state": {
+          "anyOf": [
+            {
+              "enum": [
+                "finished_hero",
+                "in_making",
+                "multi_cup",
+                "store_scene"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Drink State"
+        },
+        "has_visible_logo": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Has Visible Logo"
+        }
+      },
+      "title": "AssetTagPatch",
       "type": "object"
     },
     "AudioBridge": {
@@ -190,6 +622,21 @@
           "minimum": -60,
           "title": "Gain Db",
           "type": "number"
+        },
+        "native_tail_sec": {
+          "default": 0,
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Native Tail Sec",
+          "type": "number"
+        },
+        "additional_cues": {
+          "items": {
+            "$ref": "#/$defs/AudioBridgeCue"
+          },
+          "maxItems": 3,
+          "title": "Additional Cues",
+          "type": "array"
         }
       },
       "required": [
@@ -199,6 +646,53 @@
         "gain_db"
       ],
       "title": "AudioBridge",
+      "type": "object"
+    },
+    "AudioBridgeCue": {
+      "properties": {
+        "sfx_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,90}$",
+          "title": "Sfx Id",
+          "type": "string"
+        },
+        "sfx_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sfx File"
+        },
+        "lead_sec": {
+          "maximum": 2,
+          "minimum": -2,
+          "title": "Lead Sec",
+          "type": "number"
+        },
+        "duration_sec": {
+          "exclusiveMinimum": 0,
+          "maximum": 5,
+          "title": "Duration Sec",
+          "type": "number"
+        },
+        "gain": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Gain",
+          "type": "number"
+        }
+      },
+      "required": [
+        "sfx_id",
+        "lead_sec",
+        "duration_sec",
+        "gain"
+      ],
+      "title": "AudioBridgeCue",
       "type": "object"
     },
     "AudioCatalogResult": {
@@ -395,7 +889,8 @@
             "enum": [
               "fresh_healing",
               "warm_film",
-              "flash_promo"
+              "flash_promo",
+              "nature_morph"
             ],
             "type": "string"
           },
@@ -694,6 +1189,414 @@
       "title": "GenerateResult",
       "type": "object"
     },
+    "ImageQualityReport": {
+      "properties": {
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "title": "Height",
+          "type": "integer"
+        },
+        "short_edge": {
+          "exclusiveMinimum": 0,
+          "title": "Short Edge",
+          "type": "integer"
+        },
+        "laplacian_variance": {
+          "minimum": 0,
+          "title": "Laplacian Variance",
+          "type": "number"
+        },
+        "mean_brightness": {
+          "maximum": 255,
+          "minimum": 0,
+          "title": "Mean Brightness",
+          "type": "number"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "short_edge",
+        "laplacian_variance",
+        "mean_brightness"
+      ],
+      "title": "ImageQualityReport",
+      "type": "object"
+    },
+    "KeyframeBridgePackage": {
+      "properties": {
+        "reference_images": {
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 1,
+          "title": "Reference Images",
+          "type": "array"
+        },
+        "compiled_keyframe_prompt": {
+          "title": "Compiled Keyframe Prompt",
+          "type": "string"
+        },
+        "preview_fallback_url": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Preview Fallback Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reference_images",
+        "compiled_keyframe_prompt",
+        "preview_fallback_url"
+      ],
+      "title": "KeyframeBridgePackage",
+      "type": "object"
+    },
+    "KeyframePairQC": {
+      "properties": {
+        "from_shot_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,90}$",
+          "title": "From Shot Id",
+          "type": "string"
+        },
+        "to_shot_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,90}$",
+          "title": "To Shot Id",
+          "type": "string"
+        },
+        "distance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Distance"
+        },
+        "warning": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Warning"
+        }
+      },
+      "required": [
+        "from_shot_id",
+        "to_shot_id"
+      ],
+      "title": "KeyframePairQC",
+      "type": "object"
+    },
+    "KeyframePreparationResult": {
+      "properties": {
+        "shots": {
+          "items": {
+            "$ref": "#/$defs/Shot"
+          },
+          "title": "Shots",
+          "type": "array"
+        },
+        "transitions": {
+          "items": {
+            "$ref": "#/$defs/Transition"
+          },
+          "title": "Transitions",
+          "type": "array"
+        },
+        "qc": {
+          "$ref": "#/$defs/KeyframeQCReport"
+        },
+        "assets": {
+          "items": {
+            "$ref": "#/$defs/Asset"
+          },
+          "maxItems": 40,
+          "title": "Assets",
+          "type": "array"
+        }
+      },
+      "required": [
+        "shots",
+        "transitions",
+        "qc"
+      ],
+      "title": "KeyframePreparationResult",
+      "type": "object"
+    },
+    "KeyframeQCReport": {
+      "properties": {
+        "shots": {
+          "items": {
+            "$ref": "#/$defs/KeyframeShotQC"
+          },
+          "maxItems": 4,
+          "title": "Shots",
+          "type": "array"
+        },
+        "pairs": {
+          "items": {
+            "$ref": "#/$defs/KeyframePairQC"
+          },
+          "maxItems": 3,
+          "title": "Pairs",
+          "type": "array"
+        },
+        "ready": {
+          "default": false,
+          "title": "Ready",
+          "type": "boolean"
+        },
+        "morph_pair_qc": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MorphPairQC"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "KeyframeQCReport",
+      "type": "object"
+    },
+    "KeyframeShotQC": {
+      "properties": {
+        "shot_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,90}$",
+          "title": "Shot Id",
+          "type": "string"
+        },
+        "keyframe_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Keyframe Url"
+        },
+        "width": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height"
+        },
+        "centroid": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Centroid"
+        },
+        "delta_e": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delta E"
+        },
+        "border_artifact_warning": {
+          "default": false,
+          "title": "Border Artifact Warning",
+          "type": "boolean"
+        },
+        "blocking": {
+          "default": false,
+          "title": "Blocking",
+          "type": "boolean"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "shot_id"
+      ],
+      "title": "KeyframeShotQC",
+      "type": "object"
+    },
+    "MorphFramePackage": {
+      "properties": {
+        "keyframe_id": {
+          "enum": [
+            "K1",
+            "K2",
+            "K3",
+            "K4"
+          ],
+          "title": "Keyframe Id",
+          "type": "string"
+        },
+        "reference_keyframe_id": {
+          "anyOf": [
+            {
+              "enum": [
+                "K1",
+                "K2",
+                "K3",
+                "K4"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Keyframe Id"
+        },
+        "reference_images": {
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 1,
+          "title": "Reference Images",
+          "type": "array"
+        },
+        "compiled_keyframe_prompt": {
+          "title": "Compiled Keyframe Prompt",
+          "type": "string"
+        },
+        "preview_fallback_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preview Fallback Url"
+        },
+        "dominant_palette": {
+          "items": {
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Dominant Palette",
+          "type": "array"
+        }
+      },
+      "required": [
+        "keyframe_id",
+        "compiled_keyframe_prompt"
+      ],
+      "title": "MorphFramePackage",
+      "type": "object"
+    },
+    "MorphPairQC": {
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "warning"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "delta_e": {
+          "minimum": 0,
+          "title": "Delta E",
+          "type": "number"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "delta_e"
+      ],
+      "title": "MorphPairQC",
+      "type": "object"
+    },
     "Project": {
       "properties": {
         "product_name": {
@@ -722,10 +1625,30 @@
           "enum": [
             "fresh_healing",
             "warm_film",
-            "flash_promo"
+            "flash_promo",
+            "nature_morph"
           ],
           "title": "Style",
           "type": "string"
+        },
+        "nature_morph_profile_override": {
+          "anyOf": [
+            {
+              "enum": [
+                "matcha_botanical",
+                "espresso_caramel",
+                "citrus_sparkling",
+                "berry_floral",
+                "watermelon_salt_lake"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nature Morph Profile Override"
         },
         "target_duration_sec": {
           "default": 20,
@@ -819,6 +1742,17 @@
           "title": "Transitions",
           "type": "array"
         },
+        "keyframe_qc": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KeyframeQCReport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "audio": {
           "$ref": "#/$defs/AudioSettings"
         },
@@ -883,10 +1817,30 @@
           "enum": [
             "fresh_healing",
             "warm_film",
-            "flash_promo"
+            "flash_promo",
+            "nature_morph"
           ],
           "title": "Style",
           "type": "string"
+        },
+        "nature_morph_profile_override": {
+          "anyOf": [
+            {
+              "enum": [
+                "matcha_botanical",
+                "espresso_caramel",
+                "citrus_sparkling",
+                "berry_floral",
+                "watermelon_salt_lake"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nature Morph Profile Override"
         },
         "target_duration_sec": {
           "default": 20,
@@ -1242,7 +2196,8 @@
                 "too_static",
                 "lighting_dull",
                 "change_angle",
-                "transition_jarring"
+                "transition_jarring",
+                "morph_abrupt"
               ],
               "type": "string"
             },
@@ -1289,6 +2244,7 @@
           "enum": [
             "hook",
             "detail",
+            "detail_morph",
             "scene",
             "cta"
           ],
@@ -1399,6 +2355,307 @@
           "default": null,
           "title": "End Reference Asset Id"
         },
+        "reference_asset_confirmed": {
+          "default": false,
+          "title": "Reference Asset Confirmed",
+          "type": "boolean"
+        },
+        "required_angle": {
+          "anyOf": [
+            {
+              "enum": [
+                "eye_level",
+                "angle_45",
+                "top_down",
+                "closeup"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Required Angle"
+        },
+        "required_state": {
+          "anyOf": [
+            {
+              "enum": [
+                "finished_hero",
+                "in_making",
+                "multi_cup",
+                "store_scene"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Required State"
+        },
+        "keyframe_track": {
+          "anyOf": [
+            {
+              "enum": [
+                "track_a_pixel_lock",
+                "track_b_recompose",
+                "reuse_previous_last_frame"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Keyframe Track"
+        },
+        "keyframe_camera_angle": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Keyframe Camera Angle"
+        },
+        "subject_reference_asset_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{1,90}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subject Reference Asset Id"
+        },
+        "keyframe_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Keyframe Url"
+        },
+        "keyframe_mask_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Keyframe Mask Url"
+        },
+        "keyframe_bridge": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KeyframeBridgePackage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "keyframe_id": {
+          "anyOf": [
+            {
+              "enum": [
+                "K1",
+                "K2",
+                "K3",
+                "K4"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Keyframe Id"
+        },
+        "last_frame_id": {
+          "anyOf": [
+            {
+              "enum": [
+                "K1",
+                "K2",
+                "K3",
+                "K4"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Frame Id"
+        },
+        "reuse_keyframe_from": {
+          "anyOf": [
+            {
+              "const": "shot_2_last",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reuse Keyframe From"
+        },
+        "first_frame_package": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MorphFramePackage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "last_frame_package": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MorphFramePackage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "first_frame_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "First Frame Url"
+        },
+        "last_frame_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Frame Url"
+        },
+        "morph_pair_qc": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MorphPairQC"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "outpaint_mask_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outpaint Mask Url"
+        },
+        "outpaint_prompt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outpaint Prompt"
+        },
+        "keyframe_centroid": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Keyframe Centroid"
+        },
+        "keyframe_source": {
+          "anyOf": [
+            {
+              "enum": [
+                "studio",
+                "flow",
+                "aligned"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Keyframe Source"
+        },
         "first_frame_ref": {
           "anyOf": [
             {
@@ -1465,7 +2722,10 @@
                 "speed_ramp",
                 "beat_hard_cut",
                 "eye_trace_hard_cut",
-                "settled_hero_cut"
+                "settled_hero_cut",
+                "vortex_fill_match",
+                "first_last_shared_frame",
+                "bokeh_rack_focus"
               ],
               "type": "string"
             },
@@ -1535,6 +2795,18 @@
           "title": "Compiled Keyframe Prompt",
           "type": "string"
         },
+        "compiled_last_keyframe_prompt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Compiled Last Keyframe Prompt"
+        },
         "compiled_veo_prompt": {
           "default": "",
           "title": "Compiled Veo Prompt",
@@ -1563,7 +2835,8 @@
                 "too_static",
                 "lighting_dull",
                 "change_angle",
-                "transition_jarring"
+                "transition_jarring",
+                "morph_abrupt"
               ],
               "type": "string"
             },
@@ -1735,7 +3008,10 @@
                 "speed_ramp",
                 "beat_hard_cut",
                 "eye_trace_hard_cut",
-                "settled_hero_cut"
+                "settled_hero_cut",
+                "vortex_fill_match",
+                "first_last_shared_frame",
+                "bokeh_rack_focus"
               ],
               "type": "string"
             },
@@ -1923,6 +3199,19 @@
           "title": "Provider",
           "type": "string"
         },
+        "render_effect": {
+          "anyOf": [
+            {
+              "const": "salt_lake_morph",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Render Effect"
+        },
         "reference_asset_id": {
           "anyOf": [
             {
@@ -2020,7 +3309,8 @@
                 "too_static",
                 "lighting_dull",
                 "change_angle",
-                "transition_jarring"
+                "transition_jarring",
+                "morph_abrupt"
               ],
               "type": "string"
             },
@@ -2140,6 +3430,7 @@
           "enum": [
             "hook",
             "detail",
+            "detail_morph",
             "scene",
             "cta"
           ],
@@ -2210,7 +3501,10 @@
                 "speed_ramp",
                 "beat_hard_cut",
                 "eye_trace_hard_cut",
-                "settled_hero_cut"
+                "settled_hero_cut",
+                "vortex_fill_match",
+                "first_last_shared_frame",
+                "bokeh_rack_focus"
               ],
               "type": "string"
             },
@@ -2349,10 +3643,30 @@
           "enum": [
             "fresh_healing",
             "warm_film",
-            "flash_promo"
+            "flash_promo",
+            "nature_morph"
           ],
           "title": "Style",
           "type": "string"
+        },
+        "nature_morph_profile_override": {
+          "anyOf": [
+            {
+              "enum": [
+                "matcha_botanical",
+                "espresso_caramel",
+                "citrus_sparkling",
+                "berry_floral",
+                "watermelon_salt_lake"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nature Morph Profile Override"
         },
         "target_duration_sec": {
           "default": 20,
@@ -2484,6 +3798,18 @@
           "default": "",
           "title": "Entry Cue",
           "type": "string"
+        },
+        "ffmpeg_filter": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ffmpeg Filter"
         }
       },
       "required": [
@@ -2551,7 +3877,10 @@
             "passing_wipe",
             "whip_pan_blur",
             "whip_pan_blur_0.22s",
-            "speed_ramp"
+            "speed_ramp",
+            "vortex_fill_match",
+            "first_last_shared_frame",
+            "bokeh_rack_focus"
           ],
           "title": "Type",
           "type": "string"

@@ -1,11 +1,11 @@
 import { Check } from "lucide-react";
 import { motion } from "motion/react";
 import { SPRING_UI } from "@/lib/motion";
-import { STYLE_OPTIONS } from "@/lib/studio";
+import { selectedStyleOption, STYLE_OPTIONS } from "@/lib/studio";
 import { useStudioStore } from "@/stores/useStudioStore";
 
 export function StyleSwatchCard() {
-  const style = useStudioStore((state) => state.style);
+  const style = useStudioStore(selectedStyleOption).id;
   const setStyle = useStudioStore((state) => state.setStyle);
 
   return (

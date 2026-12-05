@@ -15,6 +15,15 @@
 
 ## 样例图片生成提示
 
+「杯中盐湖」的四张布景照片使用 OpenAI 内置图像生成工具制作，保存在 `client/public/demo/salt-lake-*.jpg`。液纹和盐岸源自《西瓜啵啵》样片，店内柜台和湖畔石台使用同组画面去除商品后生成。上传的饮品以独立前景合成，可替换液纹和岸线两张关键帧。
+
+| 素材 | 画面提示 |
+| --- | --- |
+| `salt-lake-shop.jpg` | 翡翠绿釉面砖墙、夏日窗光、浅色水磨石柜台。移除参考画面中的饮料、道具及其阴影。 |
+| `salt-lake-liquid.jpg` | 俯拍西瓜汁微距，珊瑚红的 S 形反光贯穿画面，两颗半透明啵啵在前景，画面内无杯沿。 |
+| `salt-lake-shore.jpg` | 参考液纹构图生成粉色盐湖航拍，白色盐岸沿同一条 S 形曲线展开，岸上有低矮绿植。 |
+| `salt-lake-ledge.jpg` | 保留同一片盐湖与浅色石台，移除杯子、水果和投影，为商家原杯留出受光台面。 |
+
 通过 Codex 内置 imagegen 生成两张图片，从第一张裁切得到第三个文件 `product.jpg`。
 
 - `studio.jpg` — `Use case: photorealistic-natural. Create a single wide 3:2 photograph for an editorial campus cafe filmmaking studio website, no layout mockup and no graphic text. Main subject: a single short straight clear tumbler of iced layered coconut matcha latte, lower two-thirds creamy ivory coconut milk, rich green matcha on the upper third, crystalline cubes and realistic beads of condensation. Beautiful irregular green swirls where the layers meet. Perfectly recognizable glass near the horizontal center, only slightly right. On warm honed beige stone and oat linen by a sunlit cafe window, one discreet olive-green leaf shadow, warm sunlight from left and subtle film grain. Straight profile still life, close, quiet premium Japanese specialty cafe photography, leaves mostly via shadows. Show the entire glass with breathing room above and below and no other distracting drinks. Beige, honeyed umber and fresh matcha green. No branding, no watermark, no people, no readable text.`

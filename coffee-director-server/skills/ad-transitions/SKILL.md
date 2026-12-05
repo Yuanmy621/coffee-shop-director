@@ -12,7 +12,7 @@ A style blueprint selects one preset for each adjacent role pair. Each preset ow
 | Fresh 1 → 2 | `match_on_action` | Hard cut on the shared contact phase | Ice starts 0.35 s before the cut |
 | Fresh 2 → 3 | `defocus_bokeh` | Rack between matching bokeh positions and fade for 0.28 s | Café ambience extends 0.40 s past the cut |
 | Fresh 3 → 4 | `eye_trace_hard_cut` | Keep the settled cup silhouette centered on a hard cut | Quiet cup on wood starts 0.25 s early |
-| Warm 1 → 2 | `first_last_frame` | Hard cut for verified matching generated keyframes, with 0.20 s dissolve for independent clips | Steam starts 0.45 s early |
+| Warm 1 → 2 | `first_last_frame` | 0.20 s dissolve between the outgoing cup rim and the incoming milk pour | Steam starts 0.45 s early |
 | Warm 2 → 3 | `passing_wipe` | Continue the foreground pass with a 0.22 s wipe | Existing scene sound |
 | Warm 3 → 4 | `settled_hero_cut` | Hard cut as the hand clears the centered cup | Cup on wood lands at the cut |
 | Flash 1 → 2 | `whip_pan_right` | Gentle rightward camera motion, 0.09 s of horizontal blur on either side, and a 0.16 s slide | Whoosh starts 0.14 s early |

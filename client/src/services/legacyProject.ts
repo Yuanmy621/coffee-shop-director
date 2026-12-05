@@ -7,7 +7,7 @@ const projectIdPattern = /^proj_\d{8}_[a-z0-9]{4}$/;
 const providers: Record<ProviderMode, Provider> = { mock: "mock", veo_api: "veo_api", flow_bridge: "google_flow_bridge" };
 const roles: ShotRole[] = ["hook", "detail", "scene", "cta"];
 const cameras: Record<ShotRole, CameraPreset> = {
-  hook: "slow_push", detail: "locked_macro", scene: "handheld_follow", cta: "overhead_orbit",
+  hook: "slow_push", detail: "locked_macro", detail_morph: "locked_macro", scene: "handheld_follow", cta: "overhead_orbit",
 };
 const diagnoses: Record<string, DiagnosisId> = {
   CUP_DEFORMED: "cup_deformed", TOO_STATIC: "motion_stiff", TOO_DARK: "lighting_flat", MOTION_TOO_FAST: "alternate_angle",

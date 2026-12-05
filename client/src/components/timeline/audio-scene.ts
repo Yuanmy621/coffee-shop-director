@@ -17,6 +17,9 @@ const OTHER_TRANSITIONS: Record<string, { label: string; badge: string }> = {
   passing_wipe: { label: "前景划过", badge: "Wipe" },
   speed_ramp: { label: "速度坡度", badge: "Ramp" },
   beat_hard_cut: { label: "踩点硬切", badge: "Beat Cut" },
+  vortex_fill_match: { label: "满幅液浪叠化", badge: "液浪叠化" },
+  first_last_shared_frame: { label: "共享 K3 硬切", badge: "K3 硬切" },
+  bokeh_rack_focus: { label: "散景合焦叠化", badge: "散景合焦" },
 };
 
 export const emptyAudioCatalog: AudioCatalog = { bgmCatalog: [], sfxCatalog: [] };
@@ -86,18 +89,27 @@ export function buildSoundCues(
     const bridge = outgoingTransition(shot, segments[index + 1].shot, transitions)?.audioBridge;
     const override = sfx?.category === "transition" ? sfx : undefined;
     const bridgeTrack = override ?? catalog.find(({ id }) => id === bridge?.sfxId);
-    if (!bridgeTrack || (!override && bridge?.type === "none")) return;
-
-    const leadSec = override ? -override.jCutLeadSec : bridge?.leadSec ?? 0;
-    cues.push({
-      id: `${shot.id}-bridge`,
-      track: bridgeTrack,
-      time: Math.max(0, end + leadSec),
-      leadSec,
-      isBridge: true,
-      durationSec: override ? Math.max(0.45, -leadSec + 0.25) : bridge?.durationSec ?? 0.65,
-      gain: bridgeTrack.defaultGain * (override ? 1 : 10 ** ((bridge?.gainDb ?? 0) / 20)),
-    });
+    if (bridgeTrack && (override || bridge?.type !== "none")) {
+      const leadSec = override ? -override.jCutLeadSec : bridge?.leadSec ?? 0;
+      cues.push({
+        id: `${shot.id}-bridge`,
+        track: bridgeTrack,
+        time: Math.max(0, end + leadSec),
+        leadSec,
+        isBridge: true,
+        durationSec: override ? Math.max(0.45, -leadSec + 0.25) : bridge?.durationSec ?? 0.65,
+        gain: bridgeTrack.defaultGain * (override ? 1 : 10 ** ((bridge?.gainDb ?? 0) / 20)),
+      });
+    }
+    for (const layer of bridge?.additionalCues ?? []) {
+      if (layer.sfxId === bridgeTrack?.id) continue;
+      const track = catalog.find(({ id }) => id === layer.sfxId);
+      if (!track) continue;
+      cues.push({
+        id: `${shot.id}-bridge-${track.id}`, track, time: Math.max(0, end + layer.leadSec),
+        leadSec: layer.leadSec, isBridge: true, durationSec: layer.durationSec, gain: layer.gain,
+      });
+    }
   });
 
   return cues;

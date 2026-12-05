@@ -11,11 +11,11 @@ from typing import Any, TypeVar
 from uuid import uuid4
 
 from .pipeline.s2_director import rebuild_transitions
-from .pipeline.s3_prompt_compiler import refresh_legacy_prompt
+from .pipeline.s3_prompt_compiler import compile_shot, refresh_legacy_prompt, sanitize_veo_prompt
 from .schemas import Project, ProjectCreate, now
 
 T = TypeVar("T")
-DIRECTORIES = ("raw", "normalized", "flow_inbox", "shots", "audio", "exports", "projects")
+DIRECTORIES = ("raw", "normalized", "assets", "flow_inbox", "shots", "audio", "exports", "projects")
 PROJECT_ID = re.compile(r"proj_[0-9a-f]{32}")
 Event = dict[str, Any]
 
@@ -66,9 +66,16 @@ class ProjectStore:
             project = Project.model_validate_json(path.read_bytes())
         except FileNotFoundError as exc:
             raise ProjectNotFound(project_id) from exc
-        if any(not shot.transition_entry_cue for shot in project.shots):
+        if (any(not shot.transition_entry_cue for shot in project.shots)
+                or any(cut.ffmpeg_filter is None for cut in project.transitions)):
             rebuild_transitions(project, self.skills_root)
-        project.shots = [refresh_legacy_prompt(project, shot, self.skills_root) for shot in project.shots]
+        for index, shot in enumerate(project.shots):
+            shot = refresh_legacy_prompt(project, shot, self.skills_root)
+            shot.compiled_veo_prompt = sanitize_veo_prompt(project, shot.compiled_veo_prompt, shot)
+            if package := shot.pending_shoot:
+                prompt = sanitize_veo_prompt(project, package.compiled_veo_prompt, shot)
+                package.compiled_veo_prompt = prompt or compile_shot(project, shot, self.skills_root).compiled_veo_prompt
+            project.shots[index] = shot
         return project
 
     def project_ids(self) -> list[str]:

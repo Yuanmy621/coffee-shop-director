@@ -9,6 +9,8 @@ from collections.abc import Callable
 from contextlib import suppress
 from os import environ
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Literal
 from uuid import uuid4
 
 from dotenv import dotenv_values
@@ -17,6 +19,11 @@ from watchdog.observers import Observer
 
 from app.config import Settings
 from app.media import MediaError, probe, public_url, resolve_media, run_command, stream_info
+from app.pipeline.s1_keyframe_qc import inspect_keyframes
+from app.pipeline.s1_keyframe_workflow import keyframe_signature
+from app.pipeline.s2_director import take_frame_plan
+from app.pipeline.s3_prompt_compiler import is_salt_lake, sanitize_veo_prompt
+from app.runners.salt_lake_renderer import render_salt_lake
 from app.schemas import GenerateResult, Project, RunnerMode, ShootPackage, Shot, ShotRevision
 from app.store import ProjectNotFound, ProjectStore
 
@@ -29,8 +36,8 @@ MODES: dict[str, RunnerMode] = {
 
 
 class StaleShoot(MediaError):
-    def __init__(self) -> None:
-        super().__init__("这条拍摄任务已被更新，请刷新镜头后重试。")
+    def __init__(self, message: str = "这条拍摄任务已被更新，请刷新镜头后重试。") -> None:
+        super().__init__(message)
 
 
 class AlreadyIngested(Exception):
@@ -79,14 +86,21 @@ def _target(project_id: str, shot_id: str, revision: int) -> str:
     return f"{project_id}_{shot_id}_v{revision}.mp4"
 
 
-def _package(project: Project, shot: Shot, provider: RunnerMode) -> ShootPackage:
-    if not shot.compiled_veo_prompt.strip():
+def _package(project: Project, shot: Shot, provider: RunnerMode, skills_root: Path) -> ShootPackage:
+    prompt = sanitize_veo_prompt(project, shot.compiled_veo_prompt, shot)
+    if not prompt:
         raise MediaError("请先完成分镜和拍摄提示词。")
-    if provider != "mock" and not shot.first_frame_ref:
+    requires_frames = project.style == "nature_morph" or provider != "mock"
+    if requires_frames and not shot.first_frame_ref:
         raise MediaError("请先上传并绑定首帧参考图。")
-    mode = shot.generation_mode
-    if mode == "first_last_frame" and not (shot.first_frame_ref and shot.last_frame_ref):
-        if provider != "mock":
+    if project.style == "nature_morph" and shot.role == "cta":
+        if shot.keyframe_track != "track_a_pixel_lock" or not shot.outpaint_mask_url:
+            raise MediaError("第 4 镜需要先准备 Track A 原杯像素锁定画面。")
+    mode, end_frame = take_frame_plan(
+        project, shot, local_salt_lake=provider == "mock" and is_salt_lake(project, skills_root),
+    )
+    if mode == "first_last_frame" and not (shot.first_frame_ref and end_frame):
+        if requires_frames:
             raise MediaError("这个镜头需要绑定首帧和末帧。")
         mode = "image_to_video"
     revision = _next_revision(shot)
@@ -98,12 +112,12 @@ def _package(project: Project, shot: Shot, provider: RunnerMode) -> ShootPackage
         reference_asset_id=shot.reference_asset_id,
         end_reference_asset_id=shot.end_reference_asset_id,
         first_frame_url=shot.first_frame_ref,
-        last_frame_url=shot.last_frame_ref if mode == "first_last_frame" else None,
-        compiled_veo_prompt=shot.compiled_veo_prompt,
+        last_frame_url=end_frame if mode == "first_last_frame" else None,
+        compiled_veo_prompt=prompt,
         recommended_clip_sec=4 if shot.duration_sec <= 4 else 6,
         target_filename=_target(project.project_id, shot.shot_id, revision),
         provider=provider,
-        camera_angle=shot.camera_angle,
+        camera_angle=shot.keyframe_camera_angle or shot.camera_angle,
         camera_movement=shot.camera_movement,
         director_intent=shot.director_intent,
         diagnosis=shot.diagnosis,
@@ -242,13 +256,24 @@ class GoogleFlowRunner:
     ) -> GenerateResult:
         state = self.store.get(project_id)
         provider = mode or state.runner_mode or _default_mode(self.settings)
+        initial = state.shot(shot_id)
+        requires_frames = state.style == "nature_morph" or provider != "mock"
+        qc = None
+        if requires_frames and initial.pending_shoot is None:
+            qc = await asyncio.to_thread(inspect_keyframes, self.settings, state)
+            if not qc.ready:
+                raise StaleShoot("请先准备四镜首帧，回传缺失图片并修复阻断项，再送拍。")
 
         def reserve(project: Project) -> tuple[ShootPackage, bool]:
             shot = project.shot(shot_id)
             if shot.pending_shoot is not None:
                 return shot.pending_shoot, False
-            package = _package(project, shot, provider)
-            if provider != "mock":
+            if requires_frames:
+                if qc is None or keyframe_signature(project) != keyframe_signature(state):
+                    raise StaleShoot("首帧刚刚有调整，请再检查一次后送拍。")
+                project.keyframe_qc = qc
+            package = _package(project, shot, provider, self.settings.coffee_skills_root)
+            if requires_frames:
                 references = [package.first_frame_url, package.last_frame_url]
                 for reference in (item for item in references if item):
                     if resolve_media(self.settings, reference).suffix.lower() not in {".jpg", ".png"}:
@@ -341,6 +366,7 @@ class GoogleFlowRunner:
         fingerprint: tuple[int, int, int, int] | None = None,
         *,
         source_override: RunnerMode | None = None,
+        render_effect: Literal["salt_lake_morph"] | None = None,
     ) -> Shot:
         identity = await asyncio.to_thread(_fingerprint, file)
         if file.suffix.lower() != ".mp4" or identity is None or not identity[2]:
@@ -370,12 +396,19 @@ class GoogleFlowRunner:
                 if expected is None and shot.pending_shoot is not None:
                     raise StaleShoot()
 
-                package = shot.pending_shoot or _package(project, shot, "mock")
+                direct_provider = (source_override or "mock") if project.style == "nature_morph" else "mock"
+                package = shot.pending_shoot or _package(project, shot, direct_provider, self.settings.coffee_skills_root)
                 revision_provider = source_override or package.provider
+                mode, end_frame = package.generation_mode, package.last_frame_url
+                if (source_override == "flow_bridge" and package.provider == "mock" and shot.role == "hook"
+                        and is_salt_lake(project, self.settings.coffee_skills_root)):
+                    # A manual Flow upload that arrives during local rendering used the Flow frame plan.
+                    mode, end_frame = take_frame_plan(project, shot, local_salt_lake=False)
                 final_name = package.target_filename
                 version = ShotRevision(
                     revision=package.revision,
                     provider=revision_provider,
+                    render_effect=render_effect,
                     video_url=public_url("shots", final_name),
                     actual_duration_sec=duration,
                     compiled_veo_prompt=package.compiled_veo_prompt,
@@ -386,8 +419,8 @@ class GoogleFlowRunner:
                     reference_asset_id=package.reference_asset_id,
                     end_reference_asset_id=package.end_reference_asset_id,
                     first_frame_ref=package.first_frame_url,
-                    last_frame_ref=package.last_frame_url,
-                    generation_mode=package.generation_mode,
+                    last_frame_ref=end_frame,
+                    generation_mode=mode,
                 )
                 temporary.replace(self.shots / final_name)
                 promoted = self.shots / final_name
@@ -430,22 +463,32 @@ class GoogleFlowRunner:
             progress=current_progress, stage=package.provider, message=message,
         )
 
-    async def _mock(self, package: ShootPackage) -> Path:
-        order = self.store.get(package.project_id).shot(package.shot_id).order
+    async def _mock(self, package: ShootPackage) -> None:
+        project = self.store.get(package.project_id)
+        if is_salt_lake(project, self.settings.coffee_skills_root):
+            await self._progress(package, 18, "读取商品和盐湖关键帧")
+            with TemporaryDirectory(prefix="salt-lake-") as work:
+                file = Path(work) / "take.mp4"
+                await self._progress(package, 38, "渲染杯中盐湖运镜")
+                await render_salt_lake(self.settings, project, package, file)
+                await self._progress(package, 93, "校验本地镜头")
+                await self._ingest(package.project_id, package.shot_id, file, package, render_effect="salt_lake_morph")
+            return
+        order = project.shot(package.shot_id).order
         clip = (order + package.revision - 2) % 4 + 1
         for percent, message in (
             (18, "准备咖啡样片"), (46, "排练镜头动作"), (76, "检查竖屏构图"), (94, "校验样片时长"),
         ):
             await asyncio.sleep(0.18)
             await self._progress(package, percent, message)
-        return resolve_media(self.settings, f"/demo/clips/shot_{clip}.mp4")
+        file = resolve_media(self.settings, f"/demo/clips/shot_{clip}.mp4")
+        await self._ingest(package.project_id, package.shot_id, file, package)
 
     async def _process(self, package: ShootPackage) -> None:
         try:
             if package.provider == "mock":
                 async with self.shoot_slots:
-                    file = await self._mock(package)
-                    await self._ingest(package.project_id, package.shot_id, file, package)
+                    await self._mock(package)
                 return
             async with self.browser_lock:
                 await self._progress(package, 4, "准备打开 Google Flow")

@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 import math
+import re
 from contextlib import suppress
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -15,6 +16,7 @@ PUBLIC_FOLDERS = {
     "raw": {".jpg"}, "normalized": {".jpg", ".png"}, "shots": {".mp4"},
     "audio": {".mp3", ".wav"}, "exports": {".mp4"},
 }
+ASSET_FILES = {"original.jpg", "cutout.png", "mask.png", "portrait.png", "detail.png"}
 DEMO_FOLDERS = {"clips": {".mp4"}, "bgm": {".mp3"}}
 LEGACY_FOLDERS = {"raw": {".jpg"}, "norm": {".png"}, "shots": {".mp4"}, "export": {".mp4"}}
 
@@ -45,6 +47,11 @@ def resolve_media(settings: Settings, url: str) -> Path:
     parts = unquote(uri.path).strip("/").split("/")
     if len(parts) == 3 and parts[0] == "storage" and parts[1] in PUBLIC_FOLDERS:
         return _safe_file(settings.coffee_storage_root, parts[1:], PUBLIC_FOLDERS[parts[1]])
+    if (
+        len(parts) == 4 and parts[:2] == ["storage", "assets"]
+        and re.fullmatch(r"asset_[a-f0-9]{32}", parts[2]) and parts[3] in ASSET_FILES
+    ):
+        return _safe_file(settings.coffee_storage_root, parts[1:], {".jpg", ".png"})
     if len(parts) == 2 and parts[0] == "demo":
         return _safe_file(settings.coffee_demo_root, parts[1:], {".jpg", ".png"})
     if len(parts) == 3 and parts[0] == "demo" and parts[1] in DEMO_FOLDERS:

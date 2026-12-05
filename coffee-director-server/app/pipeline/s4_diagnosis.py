@@ -23,6 +23,10 @@ def diagnose_shot(project: Project, shot_id: str, tag: DiagnosisTag, skills_root
     patch = rules["patches"].get(tag)
     if patch is None:
         raise ValueError("该诊断没有对应的导演修正规则。")
+    if (patch.get("applicable_styles") and project.style not in patch["applicable_styles"]) or (
+        tag == "morph_abrupt" and shot.role != "detail_morph"
+    ):
+        raise ValueError("该诊断只适用于液境共生的倾泻化境镜头。")
     vocabulary = read_skill_json(skills_root, "coffee-cinematography", "camera_vocabulary.json")
     camera = _unused_angle(project, shot, vocabulary) if patch.get("rotate_to_unused_angle") else shot.camera_angle
     updated = shot.model_copy(update={
@@ -31,7 +35,7 @@ def diagnose_shot(project: Project, shot_id: str, tag: DiagnosisTag, skills_root
         "movement_reason": patch.get("movement_reason", shot.movement_reason),
         "lighting_spec": patch.get("lighting_spec", shot.lighting_spec),
         "diagnosis": tag,
-        "positive_patches": patch["positive"],
+        "positive_patches": [patch["instruction"]] if "instruction" in patch else patch["positive"],
     })
     return compile_shot(project, updated, skills_root, vocabulary=vocabulary)
 
@@ -42,19 +46,20 @@ def activate_revision(shot: Shot, revision_index: int) -> Shot:
     revision = next((item for item in shot.revision_history if item.revision == revision_index), None)
     if revision is None:
         raise ValueError("找不到该镜头的历史版本。")
+    prepared = bool(shot.keyframe_track)
     return shot.model_copy(update={
         "active_revision": revision.revision,
         "video_url": revision.video_url,
         "actual_duration_sec": revision.actual_duration_sec,
-        "compiled_veo_prompt": revision.compiled_veo_prompt,
-        "director_intent": revision.director_intent or shot.director_intent,
-        "camera_angle": revision.camera_angle or shot.camera_angle,
-        "camera_movement": revision.camera_movement or shot.camera_movement,
-        "reference_asset_id": revision.reference_asset_id or shot.reference_asset_id,
-        "end_reference_asset_id": revision.end_reference_asset_id,
-        "first_frame_ref": revision.first_frame_ref or shot.first_frame_ref,
-        "last_frame_ref": revision.last_frame_ref,
-        "generation_mode": revision.generation_mode or shot.generation_mode,
+        "compiled_veo_prompt": shot.compiled_veo_prompt if prepared else revision.compiled_veo_prompt,
+        "director_intent": shot.director_intent if prepared else revision.director_intent or shot.director_intent,
+        "camera_angle": shot.camera_angle if prepared else revision.camera_angle or shot.camera_angle,
+        "camera_movement": shot.camera_movement if prepared else revision.camera_movement or shot.camera_movement,
+        "reference_asset_id": shot.reference_asset_id if prepared else revision.reference_asset_id or shot.reference_asset_id,
+        "end_reference_asset_id": shot.end_reference_asset_id if prepared else revision.end_reference_asset_id,
+        "first_frame_ref": shot.first_frame_ref if prepared else revision.first_frame_ref or shot.first_frame_ref,
+        "last_frame_ref": shot.last_frame_ref if prepared else revision.last_frame_ref,
+        "generation_mode": shot.generation_mode if prepared else revision.generation_mode or shot.generation_mode,
         "diagnosis": revision.diagnosis,
         "positive_patches": [],
         "status": "ready",

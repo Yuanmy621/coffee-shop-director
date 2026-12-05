@@ -2,7 +2,7 @@ import { Clapperboard, Music2, Pause, Play, RotateCcw, Volume2, VolumeX } from "
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { assetFrame } from "@/lib/studio";
+import { shotFrame } from "@/lib/studio";
 import { useStudioStore } from "@/stores/useStudioStore";
 import type { BgmTrack } from "@/types/studio";
 import { buildSoundCues, outgoingTransition, useAudioCatalog, type TimelineCue } from "../timeline/audio-scene";
@@ -74,6 +74,7 @@ export function EditSuiteStage() {
   const shots = useStudioStore((state) => state.shots);
   const transitions = useStudioStore((state) => state.transitions);
   const audio = useStudioStore((state) => state.audio);
+  const natureMorph = useStudioStore((state) => state.style === "nature_morph");
   const productName = useStudioStore((state) => state.productName);
   const promoText = useStudioStore((state) => state.promoText);
   const visible = useStudioStore((state) => state.activeMode === "edit");
@@ -111,7 +112,7 @@ export function EditSuiteStage() {
   const selectedShot = shots.find(({ id }) => id === selectedShotId);
   const diagnosing = Boolean(mixOpen || selectedShot);
   const activeAsset = assets.find(({ id }) => id === currentShot?.referenceAssetId);
-  const still = currentShot?.firstFrameUrl || assetFrame(activeAsset);
+  const still = currentShot ? shotFrame(currentShot, activeAsset) : undefined;
   const videoUrl = currentShot?.videoClipUrl;
   const activeTrack = audition?.track ?? selectedTrack;
   const musicUrl = activeTrack?.fileExists ? activeTrack.previewUrl : null;
@@ -119,9 +120,9 @@ export function EditSuiteStage() {
   const localTime = Math.max(0, position - (current?.start ?? 0));
   const localDuration = currentShot?.durationSec ?? 0;
   const gain = muted ? 0 : masterVolume;
-  const endCardStart = Math.max(segments.at(-1)?.start ?? total, total - endCardDurationSec);
+  const endCardStart = Math.max(segments.at(-1)?.start ?? total, total - (natureMorph ? 2.2 : endCardDurationSec));
   const endCardOpacity = Math.max(0, Math.min(1, (position - endCardStart) / endCardFadeSec));
-  const showEndCard = audio.showEndCard && !!current && current === segments.at(-1) && position >= endCardStart;
+  const showEndCard = audio.showEndCard && currentShot?.role === "cta" && current === segments.at(-1) && position >= endCardStart;
   const endCardTitle = productName.replace(/\s+/g, " ").trim();
   const endCardSubtext = (audio.endCardSubtext ?? promoText).replace(/\s+/g, " ").trim();
 
@@ -275,7 +276,7 @@ export function EditSuiteStage() {
                   {endCardTitle && (
                     <span className="edit-end-card-title" style={{ "--fit-size": Math.min(5.926, 83 / Math.max(1, Array.from(endCardTitle).length)) + "cqw" } as CSSProperties}>{endCardTitle}</span>
                   )}
-                  {endCardSubtext && (
+                  {!natureMorph && endCardSubtext && (
                     <span className="edit-end-card-subtext" style={{ "--fit-size": Math.min(3.055, 83 / Math.max(1, Array.from(endCardSubtext).length)) + "cqw" } as CSSProperties}>{endCardSubtext}</span>
                   )}
                 </div>
@@ -315,7 +316,7 @@ export function EditSuiteStage() {
           auditioning={!!selectedTrack && audition?.track.id === selectedTrack.id}
           selectedShotId={selectedShotId} onSeek={seek}
           onSelectShot={(id, start) => { selectShot(id); seek(start); }}
-          onTransitionChange={(id, transitionPreset) => updateShot(id, { transitionPreset })}
+          onTransitionChange={natureMorph ? undefined : (id, transitionPreset) => updateShot(id, { transitionPreset })}
           onAudition={() => {
             if (selectedTrack?.fileExists) onAudition(selectedTrack, hook);
             else setMixOpen(true);

@@ -6,12 +6,14 @@ import {
   Layers2,
   LoaderCircle,
   Plus,
+  SlidersHorizontal,
   Trash2,
 } from "lucide-react";
 import { motion } from "motion/react";
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type DragEvent,
@@ -19,9 +21,130 @@ import {
 import { toast } from "sonner";
 import { SPRING_STAGE, SPRING_UI } from "@/lib/motion";
 import { assetFrame } from "@/lib/studio";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useStudioStore } from "@/stores/useStudioStore";
 import type { AssetItem } from "@/types/studio";
 import "./creative-stages.css";
+
+const cameraAngles = {
+  eye_level: "平视",
+  angle_45: "45° 斜拍",
+  top_down: "90° 俯拍",
+  closeup: "近距离特写",
+} as const;
+const drinkStates = {
+  finished_hero: "成品单杯",
+  in_making: "制作中",
+  multi_cup: "多杯",
+  store_scene: "门店场景",
+} as const;
+
+function AssetProfileEditor({ asset, position }: { asset: AssetItem; position: number }) {
+  const [open, setOpen] = useState(false);
+  const updateProfile = useStudioStore((state) => state.updateAssetProfile);
+  const [saving, setSaving] = useState(false);
+  const profile = asset.assetProfile;
+  const cupGeometry = asset.cupGeometry ?? "";
+  const liquidVisual = asset.liquidVisual ?? "";
+  const title = useId();
+  const options = {
+    heuristic: "自动估计",
+    gemini: "视觉识别",
+    manual: "手动确认",
+  };
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button type="button" aria-label={`编辑照片 ${position} 的视角档案`} title="编辑视角档案">
+          <SlidersHorizontal size={13} strokeWidth={1.6} aria-hidden="true" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="asset-profile-popover" align="end" aria-labelledby={title}>
+        <form className="studio-popover__form" onSubmit={async (event) => {
+          event.preventDefault();
+          if (saving) return;
+          const fields = new FormData(event.currentTarget);
+          const nextGeometry = String(fields.get("geometry") ?? "").trim();
+          const nextLiquid = String(fields.get("liquid") ?? "").trim();
+          setSaving(true);
+          try {
+            await updateProfile(asset.id, {
+              cameraAngle: fields.get("angle") as keyof typeof cameraAngles,
+              drinkState: fields.get("drink") as keyof typeof drinkStates,
+              hasVisibleLogo: fields.has("logo"),
+              ...(nextGeometry && nextGeometry !== cupGeometry && { cupGeometry: nextGeometry }),
+              ...(nextLiquid && nextLiquid !== liquidVisual && { liquidVisual: nextLiquid }),
+            });
+            setOpen(false);
+          } catch (error) {
+            toast.error(error instanceof Error ? error.message : "暂时无法保存视角档案。");
+          } finally {
+            setSaving(false);
+          }
+        }}>
+          <div className="asset-profile-title">
+            <strong id={title}>照片视角档案</strong>
+            {profile?.classificationSource && <small>{options[profile.classificationSource]}</small>}
+          </div>
+          <label>
+            拍摄角度
+            <select name="angle" aria-label="拍摄角度" defaultValue={profile?.cameraAngle ?? "eye_level"}>
+              {Object.entries(cameraAngles).map(([id, label]) =>
+                <option key={id} value={id}>{label}</option>
+              )}
+            </select>
+          </label>
+          <label>
+            饮品状态
+            <select name="drink" aria-label="饮品状态" defaultValue={profile?.drinkState ?? "finished_hero"}>
+              {Object.entries(drinkStates).map(([id, label]) =>
+                <option key={id} value={id}>{label}</option>
+              )}
+            </select>
+          </label>
+          <label className="asset-profile-check">
+            <input name="logo" type="checkbox" defaultChecked={profile?.hasVisibleLogo ?? false} />
+            杯身有可见标识
+          </label>
+          <details className="asset-profile-directions">
+            <summary>杯型与液态描述</summary>
+            <label>
+              杯型描述
+              <textarea name="geometry" lang="en" rows={2} maxLength={1600} defaultValue={cupGeometry} />
+            </label>
+            <label>
+              液态描述
+              <textarea name="liquid" lang="en" rows={2} maxLength={1600} defaultValue={liquidVisual} />
+            </label>
+          </details>
+          <button type="submit" className="creative-primary" disabled={saving}>
+            {saving && <LoaderCircle className="creative-spin" size={13} aria-hidden="true" />}
+            保存档案
+          </button>
+        </form>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function PhotoWarnings({ warnings, position }: { warnings: string[]; position: number }) {
+  const tooltip = useId();
+  return (
+    <div className="contact-warning">
+      <button
+        type="button"
+        aria-label={`照片 ${position} 有 ${warnings.length} 项画质提醒`}
+        aria-describedby={tooltip}
+      >
+        <i aria-hidden="true" />
+      </button>
+      <ul className="contact-warning__hint" id={tooltip} role="tooltip">
+        {warnings.map((warning) => <li key={warning}>{warning}</li>)}
+      </ul>
+    </div>
+  );
+}
 
 function ContactPrint({
   asset,
@@ -32,40 +155,48 @@ function ContactPrint({
 }) {
   const toggleNormalized = useStudioStore((state) => state.toggleNormalized);
   const removeAsset = useStudioStore((state) => state.removeAsset);
+  const [showCutout, setShowCutout] = useState(false);
   const tags = asset.visionTags;
+  const palette = asset.assetProfile?.dominantPalette ?? (asset.maskUrl ? tags.dominantColors : []);
+  const warnings = asset.qualityWarnings ?? [];
+  const { cutoutUrl } = asset;
+  const cutout = showCutout && Boolean(cutoutUrl);
+  const normalized = !cutoutUrl && asset.useNormalized;
+  const view = cutout ? "cutout" : normalized ? "frame" : "original";
+  const viewLabel = cutout ? "透明抠图" : normalized ? "9:16 首帧" : "原图";
+  const nextLabel = cutout || normalized ? "原图" : cutoutUrl ? "透明抠图" : "9:16 首帧";
+  const image = cutout ? cutoutUrl : normalized ? assetFrame(asset) : asset.originalUrl;
 
   return (
     <motion.div
       className="contact-tile"
+      data-warnings={warnings.length > 0 || undefined}
       whileHover={{ y: -2 }}
       transition={SPRING_UI}
     >
       <motion.div
         className="contact-picture"
+        data-view={view}
         layoutId={`asset-frame-${asset.id}`}
         transition={SPRING_STAGE}
       >
         <img
-          src={assetFrame(asset) || undefined}
-          alt={asset.name || `商品照片 ${position} · ${tags.cupType}`}
+          src={image || undefined}
+          alt={`${asset.name || `商品照片 ${position}`} · ${viewLabel}`}
           draggable={false}
         />
       </motion.div>
-      <div className="contact-picture-tools">
+      <div className="contact-picture-tools" data-processed={cutoutUrl ? true : undefined}>
         <button
           type="button"
-          aria-label={
-            asset.useNormalized
-              ? `照片 ${position} 显示原图`
-              : `照片 ${position} 显示 9:16 首帧`
-          }
-          title={asset.useNormalized ? "切换到原图" : "切换到 9:16 首帧"}
-          aria-pressed={asset.useNormalized}
-          onClick={() => toggleNormalized(asset.id)}
+          aria-label={`照片 ${position} 显示 ${nextLabel}`}
+          title={`切换到 ${nextLabel}`}
+          onClick={() => cutoutUrl ? setShowCutout(!cutout) : toggleNormalized(asset.id)}
         >
           <Layers2 size={13} strokeWidth={1.6} aria-hidden="true" />
-          {asset.useNormalized ? "9:16 首帧" : "原图"}
+          {viewLabel}
         </button>
+        <AssetProfileEditor asset={asset} position={position} />
         <button
           type="button"
           aria-label={`删除照片 ${position}`}
@@ -75,15 +206,16 @@ function ContactPrint({
           <Trash2 size={14} strokeWidth={1.5} aria-hidden="true" />
         </button>
       </div>
+      {warnings.length > 0 && <PhotoWarnings warnings={warnings} position={position} />}
       <div className="contact-picture-meta">
         <strong>{tags.cupType}</strong>
         <div>
-          {tags.dominantColors.length > 0 && (
+          {palette.length > 0 && (
             <span
               className="contact-color-samples"
-              aria-label={`主色 ${tags.dominantColors.join("、")}`}
+              aria-label={`饮品主色 ${palette.join("、")}`}
             >
-              {tags.dominantColors.map((color, index) => (
+              {palette.map((color, index) => (
                 <i
                   key={`${color}:${index}`}
                   style={{ backgroundColor: color }}
@@ -91,7 +223,9 @@ function ContactPrint({
               ))}
             </span>
           )}
-          {tags.lighting && <span>{tags.lighting}</span>}
+          <span>{asset.assetProfile
+            ? `${cameraAngles[asset.assetProfile.cameraAngle]} · ${drinkStates[asset.assetProfile.drinkState]}`
+            : tags.lighting}</span>
         </div>
       </div>
     </motion.div>
@@ -179,7 +313,7 @@ export function AtelierStage() {
         <div className="atelier-heading__copy">
           <h1 id="atelier-stage-title">筹备台</h1>
           <span className="atelier-heading__meta">
-            {assets.length} 张素材 · 拖入实拍图自动归一 9:16 首帧
+            {assets.length} 张素材 · 拖入实拍图提取杯体
           </span>
         </div>
         <div className="atelier-heading__actions">
@@ -277,7 +411,7 @@ export function AtelierStage() {
                   <ImagePlus size={25} strokeWidth={1.5} />
                 )}
               </span>
-              <strong>{uploading ? "正在归一构图" : "添加商品照片"}</strong>
+              <strong>{uploading ? "正在提取杯体" : "添加商品照片"}</strong>
               <small>{dragging ? "松开即可上传" : "点击选择或拖入照片"}</small>
             </motion.button>
           </div>

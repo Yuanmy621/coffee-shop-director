@@ -5,6 +5,8 @@ description = "Single-process vertical commercial production pipeline"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115,<1",
+    "numpy>=2,<3",
+    "opencv-python-headless>=4.10,<5",
     "pillow>=11,<14",
     "pydantic>=2.10,<3",
     "pydantic-settings>=2.9,<3",
@@ -17,9 +19,13 @@ dependencies = [
 
 [project.optional-dependencies]
 flow = ["playwright>=1.55,<2"]
+cutout = ["rembg[cpu]>=2.0.88,<3"]
 
 [dependency-groups]
-dev = ["httpx>=0.28,<1", "ruff>=0.11,<1"]
+dev = ["httpx>=0.28,<1", "pytest>=8,<10", "ruff>=0.11,<1"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
 
 [tool.ruff]
 target-version = "py311"

@@ -15,8 +15,10 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import {
   ArrowUpRight,
+  ClipboardCheck,
   Film,
   GripVertical,
+  Images,
   LoaderCircle,
   Play,
   WandSparkles,
@@ -25,9 +27,11 @@ import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SPRING_STAGE, SPRING_UI } from "@/lib/motion";
-import { assetFrame, CAMERA_OPTIONS, SHOT_ROLES } from "@/lib/studio";
+import { usesSaltLakeRenderer } from "@/lib/natureMorph";
+import { CAMERA_OPTIONS, shotFrame, shotRoleLabel, shotVisualSource } from "@/lib/studio";
 import { useStudioStore } from "@/stores/useStudioStore";
 import type { AssetItem, ShotItem } from "@/types/studio";
+import { KeyframeBridgePopover, KeyframeTrack, KeyframeWarnings, MorphPairStatus, useKeyframeUpload } from "./KeyframeTools";
 import { ShotMorphModal } from "./ShotMorphModal";
 import "./creative-stages.css";
 
@@ -42,8 +46,12 @@ const tileVariants = {
 
 function shotStatus(shot: ShotItem) {
   switch (shot.status) {
-    case "ready":
-      return shot.source === "mock" ? "静帧演示" : "已就绪";
+    case "ready": {
+      const source = shotVisualSource(shot);
+      if (source === "salt_lake_morph") return "本地转场";
+      if (source === "demo_still") return "静帧演示";
+      return source === "mock" ? "本地生成" : "已就绪";
+    }
     case "error":
       return "重试拍摄";
     case "generating":
@@ -60,15 +68,25 @@ function StoryboardFrame({
   asset,
   sharedFrame,
   selected,
+  keyframeWarnings,
+  warningLabel,
+  alignTo,
   onSelect,
   onRefine,
+  onMorph,
+  fixedOrder,
 }: {
   shot: ShotItem;
   asset?: AssetItem;
   sharedFrame: boolean;
   selected: boolean;
+  keyframeWarnings: string[];
+  warningLabel: string;
+  alignTo?: ShotItem;
   onSelect: () => void;
   onRefine: (trigger: HTMLElement) => void;
+  onMorph: () => void;
+  fixedOrder: boolean;
 }) {
   const {
     setNodeRef,
@@ -78,11 +96,15 @@ function StoryboardFrame({
     listeners,
     transform,
     transition,
-  } = useSortable({ id: shot.id });
+  } = useSortable({ id: shot.id, disabled: fixedOrder });
   const video = useRef<HTMLVideoElement>(null);
   const hovering = useRef(false);
   const [previewing, setPreviewing] = useState(false);
-  const frame = shot.firstFrameUrl || assetFrame(asset);
+  const morph = shot.role === "detail_morph" && shot.generationMode === "first_last_frame";
+  const trackB = shot.keyframeTrack === "track_b_recompose" && !morph;
+  const { submit, uploading, dropping, dropHandlers } = useKeyframeUpload(shot.id, trackB);
+  const awaitingKeyframe = trackB && !shot.keyframeUrl;
+  const frame = shotFrame(shot, asset);
   const number = String(shot.index).padStart(2, "0");
   const cameraLabel = CAMERA_OPTIONS.find(
     ({ id }) => id === shot.cameraPreset,
@@ -115,12 +137,14 @@ function StoryboardFrame({
       <motion.article
         className="storyboard-frame"
         data-selected={selected || undefined}
+        data-keyframe-drop={dropping || undefined}
         variants={tileVariants}
         layoutId={`shot-card-${shot.id}`}
         onPointerEnter={(event) => {
           if (event.pointerType === "mouse") startPreview();
         }}
         onPointerLeave={stopPreview}
+        {...dropHandlers}
         transition={SPRING_STAGE}
       >
         <motion.div
@@ -131,15 +155,16 @@ function StoryboardFrame({
           transition={SPRING_STAGE}
         >
           {frame ? (
-            <img src={frame} alt="" draggable={false} />
+            <img src={frame} alt={awaitingKeyframe ? "构图参考，等待回传实际首帧" : ""} draggable={false} />
           ) : (
             <div className="storyboard-missing-frame">
               <Film size={34} strokeWidth={1.5} />
-              暂无参考图
+              {morph ? "待回传旋转液浪 K2" : shot.reuseKeyframeFrom ? "等待镜头 02 回传 K3" : "暂无参考图"}
             </div>
           )}
         </motion.div>
-        {shot.status === "ready" && shot.videoClipUrl && (
+        {awaitingKeyframe && <span className="keyframe-fallback-label">构图参考 · 待回传</span>}
+        {shot.status === "ready" && shot.videoClipUrl && !awaitingKeyframe && (
           <video
             ref={video}
             src={shot.videoClipUrl}
@@ -166,7 +191,7 @@ function StoryboardFrame({
             <span className="storyboard-frame-role">
               <b>{number}</b>
               <i />
-              {SHOT_ROLES[shot.role]} <small>{shot.durationSec}s</small>
+              {fixedOrder ? shot.title : shotRoleLabel("fresh_healing", shot.role)} <small>{shot.durationSec}s</small>
             </span>
             <span
               className="storyboard-frame-status"
@@ -176,8 +201,11 @@ function StoryboardFrame({
               <i />
               {shotStatus(shot)}
             </span>
+            {morph ? (
+              <span className="storyboard-morph-label">首尾帧化境 (K2→K3)</span>
+            ) : <KeyframeTrack track={shot.keyframeTrack ?? (shot.reuseKeyframeFrom ? "reuse_previous_last_frame" : null)} />}
           </div>
-          <button
+          {!fixedOrder && <button
             type="button"
             ref={setActivatorNodeRef}
             className="storyboard-grip"
@@ -187,9 +215,19 @@ function StoryboardFrame({
             title="拖动排序，键盘按空格开始移动"
           >
             <GripVertical size={17} strokeWidth={1.5} aria-hidden="true" />
-          </button>
+          </button>}
         </div>
         <div className="storyboard-frame-foot">
+          {(morph || trackB || keyframeWarnings.length > 0) && (
+            <div className="storyboard-keyframe-actions">
+              {morph && <>
+                <button type="button" onClick={onMorph}><Images size={12} strokeWidth={1.5} aria-hidden="true" /> K2 / K3</button>
+                <MorphPairStatus qc={shot.morphPairQc} />
+              </>}
+              {trackB && <KeyframeBridgePopover shot={shot} uploading={uploading} onUpload={submit} />}
+              <KeyframeWarnings shot={shot} messages={keyframeWarnings} label={warningLabel} alignTo={alignTo} />
+            </div>
+          )}
           <div>
             <span className="storyboard-frame-cues" title={[cameraLabel, shot.asmrCue].filter(Boolean).join(" · ")}>
               <b>{cameraLabel}</b>
@@ -204,6 +242,7 @@ function StoryboardFrame({
             </button>
           </div>
         </div>
+        {dropping && <span className="keyframe-drop-cover">松开，回传 9:16 首帧</span>}
       </motion.article>
     </div>
   );
@@ -220,9 +259,15 @@ export function StoryboardStage() {
   const flowPackages = useStudioStore((state) => state.flowPackages);
   const openBridge = useStudioStore((state) => state.openBridge);
   const setActiveMode = useStudioStore((state) => state.setActiveMode);
+  const prepareKeyframes = useStudioStore((state) => state.prepareKeyframes);
+  const checkKeyframes = useStudioStore((state) => state.checkKeyframes);
+  const qc = useStudioStore((state) => state.keyframeQc);
+  const natureMorph = useStudioStore((state) => state.style === "nature_morph");
+  const saltLake = useStudioStore(usesSaltLakeRenderer);
   const [refining, setRefining] = useState<string | null>(null);
   const [portal, setPortal] = useState<HTMLElement | null>(null);
   const [starting, setStarting] = useState(false);
+  const [keyframeAction, setKeyframeAction] = useState<"prepare" | "check" | null>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
   const strip = useRef<HTMLDivElement>(null);
   const sensors = useSensors(
@@ -237,12 +282,20 @@ export function StoryboardStage() {
   const working =
     provider !== "google_flow_bridge" &&
     shots.some(({ id, status }) => (status === "queued" || status === "generating") && flowPackages[id]?.provider !== "google_flow_bridge");
-  let shootLabel = "制作静帧运镜演示";
-  if (working || starting) shootLabel = provider === "mock" ? "准备静帧演示中" : "镜头拍摄中";
+  const tracked = shots.filter(({ keyframeTrack }) => keyframeTrack);
+  const keyframesReady = tracked.filter(({ keyframeUrl, firstFrameUrl }) => keyframeUrl || firstFrameUrl).length;
+  const needsPreparation = tracked.length < shots.length;
+  const sendBlocked = (provider !== "mock" || natureMorph) && !waiting && shots.length > 0
+    && (needsPreparation || keyframesReady < shots.length || qc?.ready !== true);
+  const qcWarnings = (qc?.shots.reduce((sum, report) => sum + report.warnings.length, 0) ?? 0)
+    + (qc?.pairs.filter(({ warning }) => warning).length ?? 0) + (qc?.morphPairQc?.warnings.length ?? 0);
+  let shootLabel = saltLake ? "制作本地转场" : "制作静帧运镜演示";
+  if (working || starting) shootLabel = provider === "mock" ? (saltLake ? "正在制作本地转场" : "准备静帧演示中") : "镜头拍摄中";
   else if (waiting || provider === "google_flow_bridge" || provider === "veo_api") shootLabel = "打开 Flow 回传队列";
   else if (provider === "flow_playwright") shootLabel = "使用 Flow 积分拍摄全部镜头";
 
   const firstAssetUse = new Map<string, string>();
+  const shotsById = new Map(shots.map((shot) => [shot.id, shot]));
   for (const shot of shots) {
     if (shot.referenceAssetId && !firstAssetUse.has(shot.referenceAssetId))
       firstAssetUse.set(shot.referenceAssetId, shot.id);
@@ -283,6 +336,19 @@ export function StoryboardStage() {
     }
   }
 
+  async function runKeyframeAction(action: "prepare" | "check") {
+    if (keyframeAction) return;
+    setKeyframeAction(action);
+    try {
+      if (action === "prepare") await prepareKeyframes();
+      else await checkKeyframes();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "首帧处理失败，请重试。");
+    } finally {
+      setKeyframeAction(null);
+    }
+  }
+
   return (
     <section
       className="storyboard-stage"
@@ -290,31 +356,49 @@ export function StoryboardStage() {
       ref={setPortal}
     >
       <header className="storyboard-heading">
-        <div>
+        <div className="storyboard-heading__copy">
           <h1 id="storyboard-stage-title">分镜带</h1>
-          <span>
+          <span role="status">
             {shots.length} 镜 · 共 {totalSeconds.toFixed(1)}s
+            {tracked.length > 0 && ` · 首帧 ${keyframesReady}/${shots.length}`}
+            {qcWarnings > 0 && ` · ${qcWarnings} 项提醒`}
+            {qc?.ready && qcWarnings === 0 && " · 检查通过"}
           </span>
         </div>
-        <motion.button
-          type="button"
-          className="creative-primary"
-          disabled={!shots.length || starting || working}
-          onClick={() => void generate()}
-          whileTap={{ scale: 0.96 }}
-          transition={SPRING_UI}
-        >
-          {working || starting ? (
-            <LoaderCircle
-              size={15}
-              strokeWidth={1.5}
-              className="creative-spin"
-            />
-          ) : (
-            <Play size={15} strokeWidth={1.5} />
+        <div className="storyboard-heading__actions">
+          <button
+            type="button"
+            className="atelier-secondary"
+            disabled={!shots.length || !assets.length || Boolean(keyframeAction) || working || waiting}
+            onClick={() => void runKeyframeAction("prepare")}
+          >
+            {keyframeAction === "prepare" ? <LoaderCircle className="creative-spin" size={14} aria-hidden="true" /> : <Images size={14} strokeWidth={1.6} aria-hidden="true" />}
+            {keyframeAction === "prepare" ? "准备中" : "准备首帧"}
+          </button>
+          {tracked.length > 0 && (
+            <button
+              type="button"
+              className="atelier-secondary"
+              disabled={!keyframesReady || Boolean(keyframeAction)}
+              onClick={() => void runKeyframeAction("check")}
+            >
+              {keyframeAction === "check" ? <LoaderCircle className="creative-spin" size={14} aria-hidden="true" /> : <ClipboardCheck size={14} strokeWidth={1.6} aria-hidden="true" />}
+              {keyframeAction === "check" ? "检查中" : "检查首帧"}
+            </button>
           )}
-          {shootLabel}
-        </motion.button>
+          <motion.button
+            type="button"
+            className="creative-primary"
+            disabled={!shots.length || starting || working || Boolean(keyframeAction) || sendBlocked}
+            title={sendBlocked ? "完成首帧回传并通过画面检查后开拍" : undefined}
+            onClick={() => void generate()}
+            whileTap={{ scale: 0.96 }}
+            transition={SPRING_UI}
+          >
+            {working || starting ? <LoaderCircle size={15} strokeWidth={1.5} className="creative-spin" /> : <Play size={15} strokeWidth={1.5} />}
+            {sendBlocked ? needsPreparation ? "请先准备首帧" : "等待首帧就绪" : shootLabel}
+          </motion.button>
+        </div>
       </header>
 
       {shots.length ? (
@@ -349,8 +433,26 @@ export function StoryboardStage() {
                 animate="shown"
                 variants={stripVariants}
               >
-                {shots.map((shot) => (
-                  <StoryboardFrame
+                {shots.map((shot) => {
+                  const thisQc = qc?.shots.find(({ shotId }) => shotId === shot.id);
+                  const edges = qc?.pairs.filter(({ fromShotId, toShotId, warning }) => {
+                    if (!warning) return false;
+                    const from = shotsById.get(fromShotId);
+                    const to = shotsById.get(toShotId);
+                    const alignOutgoing = from?.role !== "cta" && (to?.role === "cta"
+                      || (from?.keyframeTrack === "track_b_recompose" && to?.keyframeTrack === "track_a_pixel_lock"));
+                    return shot.id === (alignOutgoing ? fromShotId : toShotId);
+                  }) ?? [];
+                  const edge = edges.reduce<typeof edges[number] | undefined>((largest, pair) =>
+                    (pair.distance ?? 0) > (largest?.distance ?? 0) ? pair : largest, undefined);
+                  const referenceId = edge && (edge.fromShotId === shot.id ? edge.toShotId : edge.fromShotId);
+                  const referenceQc = qc?.shots.find(({ shotId }) => shotId === referenceId);
+                  const alignTo = !natureMorph && referenceId && shot.keyframeUrl && thisQc?.centroid && !thisQc.blocking
+                    && referenceQc?.centroid && !referenceQc.blocking && !waiting && !working
+                    ? shotsById.get(referenceId)
+                    : undefined;
+                  const warnings = [...new Set([...(thisQc?.warnings ?? []), ...edges.flatMap(({ warning }) => warning ? [warning] : [])])];
+                  return <StoryboardFrame
                     key={shot.id}
                     shot={shot}
                     asset={assets.find(
@@ -361,14 +463,19 @@ export function StoryboardStage() {
                       firstAssetUse.get(shot.referenceAssetId) === shot.id,
                     )}
                     selected={selectedShotId === shot.id}
+                    fixedOrder={natureMorph}
+                    keyframeWarnings={warnings}
+                    warningLabel={edge ? "杯体偏移" : (thisQc?.deltaE ?? 0) > 18 ? "色差提醒" : "首帧提醒"}
+                    alignTo={alignTo}
                     onSelect={() => selectShot(shot.id)}
+                    onMorph={() => openBridge(shot.id)}
                     onRefine={(trigger) => {
                       previousFocus.current = trigger;
                       selectShot(shot.id);
                       setRefining(shot.id);
                     }}
-                  />
-                ))}
+                  />;
+                })}
               </motion.div>
             </SortableContext>
           </DndContext>

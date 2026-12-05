@@ -2,7 +2,7 @@ import { AudioLines, Film, Headphones, Music2, Pause } from "lucide-react";
 import { useRef } from "react";
 import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { assetFrame } from "@/lib/studio";
+import { shotFrame } from "@/lib/studio";
 import type { AssetItem, BgmTrack, StudioTransition } from "@/types/studio";
 import { cueLabel, outgoingTransition, TRANSITION_OPTIONS, transitionOption, type TimelineCue } from "./audio-scene";
 import { timecode, type TimelineSegment } from "./timing";
@@ -21,14 +21,14 @@ interface MultiTrackBarProps {
   auditioning: boolean;
   onSeek: (time: number) => void;
   onSelectShot: (id: string, start: number) => void;
-  onTransitionChange: (id: string, preset: typeof TRANSITION_OPTIONS[number]["id"]) => void;
+  onTransitionChange?: (id: string, preset: typeof TRANSITION_OPTIONS[number]["id"]) => void;
   onAudition: () => void;
 }
 
 const waveform = [4, 7, 5, 9, 10, 5, 8, 5, 4, 7, 10, 6, 9, 4, 5, 8, 4, 7, 5, 6, 9, 5, 3, 7, 4, 8];
 const lanes = [
   ["V1", "视频分镜", Film],
-  ["A1", "原声与声桥", AudioLines],
+  ["A1", "咖啡 ASMR 与声桥", AudioLines],
   ["A2", "氛围轻音乐", Music2],
 ] as const;
 
@@ -111,7 +111,7 @@ export function MultiTrackBar({
           <div className="edit-track edit-track-video" aria-label="视频分镜">
             {segments.map((segment) => {
               const { shot, start } = segment;
-              const frame = assetFrame(assets.find((asset) => asset.id === shot.referenceAssetId));
+              const frame = shotFrame(shot, assets.find((asset) => asset.id === shot.referenceAssetId));
               const live = time >= start && (time < segment.end || (time === total && segment.end === total));
               return (
                 <button className="edit-track-clip edit-video-clip" type="button" key={shot.id}
@@ -127,6 +127,11 @@ export function MultiTrackBar({
           {segments.slice(0, -1).map(({ shot, end }, index) => {
             const transition = outgoingTransition(shot, segments[index + 1].shot, transitions);
             const current = transitionOption(shot.transitionPreset ?? transition?.preset);
+            if (!onTransitionChange) return (
+              <span key={shot.id} className="edit-cut-button" data-fixed style={{ left: ratio(end) }} role="img" aria-label={current.label} title={current.label}>
+                {current.badge}
+              </span>
+            );
             return (
               <Popover key={shot.id}>
                 <PopoverTrigger asChild>
@@ -149,7 +154,7 @@ export function MultiTrackBar({
           })}
         </div>
 
-        <div className="edit-asmr-row" aria-label="咖啡原声与声桥">
+        <div className="edit-asmr-row" aria-label="咖啡 ASMR 与声桥">
           <div className="edit-track edit-track-asmr">
             {segments.map((segment, index) => (
               <div className="edit-track-clip edit-asmr-clip" key={segment.shot.id} style={clipWidth(segment)}

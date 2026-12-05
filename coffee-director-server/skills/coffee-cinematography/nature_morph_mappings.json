@@ -1,0 +1,191 @@
+{
+  "matcha_botanical": {
+    "keywords": [
+      "抹茶",
+      "青提",
+      "斑斓",
+      "绿茶",
+      "龙井",
+      "青柠",
+      "薄荷",
+      "matcha",
+      "green"
+    ],
+    "hue_range": [
+      75,
+      165
+    ],
+    "liquid_vortex_texture": "glossy ceremonial emerald matcha ribbons swirling with silky white coconut milk and glistening micro-foam",
+    "landscape_terrain": "lush terraced emerald green tea hills and misty bamboo valleys under morning sun",
+    "landscape_geometry_motif": "a sweeping clockwise S-curve ridge with ribbons of milky white mist drifting through the valley floor",
+    "foreground_ledge": "a sunlit pale weathered timber terrace rail bordered by delicate dewy tea leaves",
+    "nature_ambience_sfx": "soft mountain morning breeze rustling through bamboo leaves and a distant tranquil stream",
+    "cup_placement_side": "poised cleanly on the left-center third of the foreground terrace, opening the right and background to the expansive sunlit valley"
+  },
+  "espresso_caramel": {
+    "keywords": [
+      "拿铁",
+      "美式",
+      "脏咖",
+      "dirty",
+      "焦糖",
+      "桂花",
+      "燕麦",
+      "手冲",
+      "肉桂",
+      "摩卡",
+      "espresso",
+      "caramel"
+    ],
+    "hue_range": [
+      15,
+      65
+    ],
+    "liquid_vortex_texture": "velvety golden espresso crema ribbons curling with warm steamed milk and luminous amber swirls",
+    "landscape_terrain": "sun-drenched golden sandstone canyons and rolling amber dunes veiled in soft warm valley clouds",
+    "landscape_geometry_motif": "a graceful clockwise sweeping canyon arc traced by luminous bands of cream-gold low mist",
+    "foreground_ledge": "a warm tactile walnut wood overlook ledge bathed in directional afternoon light",
+    "nature_ambience_sfx": "gentle warm canyon breeze gliding across sunlit rock and soft rustling dry grasses",
+    "cup_placement_side": "poised cleanly on the left-center third of the foreground ledge, framing the glowing sunlit canyon stretching across the right"
+  },
+  "citrus_sparkling": {
+    "keywords": [
+      "气泡",
+      "西柚",
+      "橘",
+      "橙",
+      "椰青",
+      "海盐",
+      "苏打",
+      "冷萃",
+      "蓝柑",
+      "sparkling",
+      "citrus",
+      "coconut"
+    ],
+    "hue_range": [
+      165,
+      255
+    ],
+    "liquid_vortex_texture": "crystal-clear chilled citrus liquid waves laced with effervescent sparkling micro-bubbles and luminous translucent spray",
+    "landscape_terrain": "sunlit coastal turquoise cove waves rolling gently against glistening shore rocks under airy morning mist",
+    "landscape_geometry_motif": "a fluid clockwise curving shoreline crest where translucent waves dissolve into sunlit sea spray",
+    "foreground_ledge": "a clean sunlit pale coastal stone parapet warmed by coastal daylight",
+    "nature_ambience_sfx": "delicate rhythmic ocean shore surf and a fresh sunlit coastal breeze",
+    "cup_placement_side": "poised cleanly on the left-center third of the sunlit stone ledge, revealing the sparkling coastal horizon to the right"
+  },
+  "berry_floral": {
+    "keywords": [
+      "莓",
+      "草莓",
+      "树莓",
+      "玫瑰",
+      "樱花",
+      "白桃",
+      "洛神",
+      "荔枝",
+      "berry",
+      "rose",
+      "peach"
+    ],
+    "hue_range": [
+      280,
+      360
+    ],
+    "liquid_vortex_texture": "luminous crimson berry nectar swirling effortlessly with blush velvet milk foam and delicate translucent droplets",
+    "landscape_terrain": "misty dawn blossom valleys and soft dew-kissed hillside streams glowing under gentle pink morning light",
+    "landscape_geometry_motif": "a flowing clockwise curving flower-lined valley stream veiled in delicate rose-white morning clouds",
+    "foreground_ledge": "a serene pale natural stone garden terrace framed by soft out-of-focus sunlit petals",
+    "nature_ambience_sfx": "soft dawn garden breeze moving through blooming branches and a gentle trickling brook",
+    "cup_placement_side": "poised cleanly on the left-center third of the stone terrace, opening the right side to the glowing misty blossom valley"
+  },
+  "watermelon_salt_lake": {
+    "keywords": [
+      "西瓜",
+      "watermelon"
+    ],
+    "hue_range": [],
+    "liquid_vortex_texture": "the featured drink’s own liquid, with its original color and visible ingredients",
+    "texture_cues": [
+      {
+        "keywords": [
+          "西瓜",
+          "watermelon"
+        ],
+        "text": "translucent watermelon-red juice with fine fruit texture"
+      },
+      {
+        "keywords": [
+          "啵啵",
+          "波波",
+          "珍珠",
+          "boba",
+          "pearls"
+        ],
+        "text": "the drink’s visible boba pearls catching the light as the liquid moves"
+      }
+    ],
+    "landscape_terrain": "a coral-pink salt lake edged by a white mineral shoreline and a narrow strip of green scrub",
+    "landscape_geometry_motif": "an S-shaped highlight bending from upper left through center right and back to lower left",
+    "foreground_ledge": "a pale sunlit stone overlook directly beside the salt lake",
+    "nature_ambience_sfx": "soft lakeshore wind, small ripples and a far-off shorebird",
+    "cup_placement_side": "on the left third, opening the view to the salt shoreline on the right",
+    "shot_overrides": {
+      "hook": {
+        "title": "店内入杯",
+        "scene_location": "shop counter beside a sunlit window",
+        "required_angle": "eye_level",
+        "required_state": "finished_hero",
+        "camera_angle": "eye_level_front",
+        "movement_reason": "Introduce the actual finished drink at its photographed angle, then move into its surface.",
+        "primary_action": "Glide toward the finished drink until one S-shaped liquid highlight fills the frame",
+        "pre_action_pose": "the photographed finished drink standing on the shop counter",
+        "background_elements": "a quiet sunlit shop counter and a softly blurred window",
+        "visual_hook_cue": "a curving reflection on the actual liquid surface",
+        "asmr_cue": "a soft counter tap followed by the close sound of swirling liquid"
+      },
+      "detail_morph": {
+        "title": "液纹化盐岸",
+        "scene_location": "drink surface becoming the shoreline of a coral salt lake",
+        "movement_reason": "Register the bright S in the liquid to the white salt shoreline as the camera pulls away.",
+        "primary_action": "The curved liquid highlight opens along its length into a white salt shoreline",
+        "background_elements": "liquid texture resolving into pink lake water and green scrub",
+        "pre_action_pose": "the bright S-curve already extending across the liquid",
+        "visual_hook_cue": "the same S contour reads as a liquid glint and then as mineral shore",
+        "asmr_cue": "close liquid motion gradually opening into lakeshore wind"
+      },
+      "scene": {
+        "title": "沿岸航拍",
+        "scene_location": "above the coral salt lake and its green bank",
+        "movement_reason": "Carry the shared shore contour into a low aerial glide along the bank.",
+        "primary_action": "Glide along the white salt boundary between coral water and green scrub",
+        "background_elements": "rippling pink water, salt crust and a narrow green bank",
+        "pre_action_pose": "the shared landscape frame holding the entire shoreline curve",
+        "visual_hook_cue": "the white mineral edge separating pink water from green land",
+        "asmr_cue": "gentle lake ripples and distant shorebirds"
+      },
+      "cta": {
+        "title": "原杯归湖畔",
+        "scene_location": "stone overlook on the same salt lake",
+        "movement_reason": "Bring the original cup back into focus with the lake still legible behind it.",
+        "primary_action": "Settle into a still hero composition with the original cup beside the salt lake",
+        "background_elements": "a pale lakeside ledge with the pink water and green bank behind",
+        "pre_action_pose": "the original finished cup resting on the left third of the lakeside ledge",
+        "visual_hook_cue": "the original cup silhouette framed by the white salt curve",
+        "asmr_cue": "one quiet cup contact against the fading lake breeze"
+      }
+    },
+    "keyframe_templates": {
+      "keyframe_s1_origin": "Vertical 9:16 product photograph of {{product_name}} on a sunlit shop counter in {{store_vibe}}. Use the uploaded finished drink at its photographed angle. Keep its exact {{cup_geometry}}, rim, proportions, markings and {{liquid_visual}}. A side light catches {{liquid_vortex_texture}}. A slender S-shaped highlight on the visible drink surface leads the eye into the cup. Keep the complete cup in view; the distant shop window is softly blurred. {{lighting_spec}}. {{style_sentence}}",
+      "keyframe_s2_vortex": "Vertical 9:16 extreme macro photograph, entirely inside the drink. Fill the image with {{liquid_vortex_texture}}. A bright fluid ribbon follows {{landscape_geometry_motif}}. Preserve the drink's color and translucency from its reference. The glossy bands and small ripples carry the sense of clockwise flow; the cup rim is outside the frame. {{lighting_spec}}.",
+      "keyframe_s2_landscape": "Vertical 9:16 aerial photograph of {{landscape_terrain}}. Register the white salt edge to the bright liquid ribbon in the supplied reference: {{landscape_geometry_motif}}. Match its bends, screen positions and direction exactly. Pink lake water lies to the right of the shore, salt and green scrub to the left. Crisp white salt crust separates the two. {{lighting_spec}}.",
+      "keyframe_s4_hero_beside_nature": "Vertical 9:16 product photograph of the original {{product_name}}, resting {{cup_placement_side}} on {{foreground_ledge}}. Preserve every reference pixel inside the product silhouette, the exact {{cup_geometry}}, its markings and {{liquid_visual}}. Behind the cup, keep {{landscape_terrain}} recognizable in soft optical focus. Match the direction of sunlight on the cup, contact shadow and shore. Leave the lower fifth quiet. {{lighting_spec}}."
+    },
+    "veo_shot_templates": {
+      "veo_s1_origin": "Open on the supplied portrait image of {{product_name}} on the shop counter. Keep the uploaded {{cup_geometry}} rigid and preserve {{liquid_visual}} at its original color and scale. Push toward the cup from its photographed angle. Cross its rim to follow {{liquid_vortex_texture}} until a bright ribbon bends into {{landscape_geometry_motif}} and fills the entire view. Hold that curve for the next shot. Preserve the window light and existing product markings. Diegetic ASMR Soundscape: a small counter tap gives way to close liquid swirls, completely free of speech.",
+      "veo_s2_morph": "Start on the supplied fluid macro frame, in the existing clockwise motion of {{liquid_vortex_texture}}. Register {{landscape_geometry_motif}} between the two supplied frames. In one continuous pullback, turn the moving bright band locally into white salt crust along its length; the neighboring liquid becomes coral-pink lake ripples, and the opposite bank resolves into green scrub. Keep the moving wet edge in the same place in the composition as the emerging shore. Ease onto the exact supplied closing frame of {{landscape_terrain}} so the following aerial shot can start from the same pixels. Diegetic ASMR Soundscape: the close swirl gradually opens into {{nature_ambience_sfx}}, completely free of speech.",
+      "veo_s3_landscape": "Begin on the exact supplied landscape frame from the preceding transformation. Fly in one low aerial glide beside {{landscape_terrain}}, following the S-shaped white mineral shore; keep coral water to the right and green land to the left. Use slow shoreline parallax, small backlit ripples and a steady horizon. Descend gently toward {{foreground_ledge}} and soften focus into sunlit foreground bokeh for the return to the cup. Diegetic ASMR Soundscape: {{nature_ambience_sfx}}, completely free of speech.",
+      "veo_s4_hero_beside_nature": "Open at the same salt-lake overlook. Pull focus from the sunlit shoreline bokeh to the locked foreground product, {{product_name}}, {{cup_placement_side}} on {{foreground_ledge}}. Preserve the exact {{cup_geometry}}, its reference markings and {{liquid_visual}}. Keep {{landscape_terrain}} readable behind the cup. Finish with the product in sharp steady focus and a quiet lower fifth for the edit. Diegetic ASMR Soundscape: a light cup contact and soft lakeshore wind, completely free of speech."
+    }
+  }
+}

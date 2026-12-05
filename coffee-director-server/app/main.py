@@ -15,28 +15,52 @@ import uvicorn
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from pydantic.json_schema import models_json_schema
 from sse_starlette import EventSourceResponse, JSONServerSentEvent
 
 from .audio_catalog import audio_catalog, resolve_audio
 from .config import Settings
 from .media import PUBLIC_FOLDERS, MediaError, resolve_media
-from .pipeline.s1_normalizer import MAX_UPLOAD_BYTES, normalize_asset
+from .pipeline.s1_asset_processor import MAX_UPLOAD_BYTES, normalize_asset
+from .pipeline.s1_asset_router import profile_asset, target_asset_angle
+from .pipeline.s1_keyframe_qc import (
+    auto_align_keyframe_eyetrace,
+    inspect_keyframes,
+    normalize_morph_keyframe,
+    normalize_returned_keyframe,
+)
+from .pipeline.s1_keyframe_workflow import (
+    apply_keyframe,
+    assess_keyframes,
+    asset_media_urls,
+    clear_keyframe,
+    discard_media,
+    keyframe_matches_route,
+    prepare_keyframes,
+    refresh_keyframe_directions,
+    resolve_asset_routes,
+    upgrade_legacy_assets,
+)
 from .pipeline.s2_director import plan_storyboard, rebuild_transitions, update_beat_recommendations
-from .pipeline.s3_prompt_compiler import compile_shot
+from .pipeline.s3_prompt_compiler import compile_shot, sanitize_veo_prompt
 from .pipeline.s4_diagnosis import activate_revision, diagnose_shot
 from .pipeline.s5_composer import compose
 from .runners.google_flow_runner import MAX_CLIP_BYTES, GoogleFlowRunner, StaleShoot
 from .schemas import (
     Asset,
+    AssetAngle,
     AssetNormalizationResult,
     AudioCatalogResult,
     DiagnosisRequest,
+    DrinkState,
     ExportJob,
+    FrameRole,
     GenerateRequest,
     GenerateResult,
     Key,
+    KeyframePreparationResult,
+    KeyframeQCReport,
     Note,
     Project,
     ProjectCreate,
@@ -52,8 +76,18 @@ logger = logging.getLogger(__name__)
 
 
 class AssetTagPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     cup_geometry: Note | None = None
     liquid_visual: Note | None = None
+    camera_angle: AssetAngle | None = None
+    drink_state: DrinkState | None = None
+    has_visible_logo: bool | None = None
+
+
+class AlignmentRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    reference_shot_id: Key | None = None
+    project_id: Key | None = None
 
 
 def studio_schema() -> dict:
@@ -61,6 +95,7 @@ def studio_schema() -> dict:
         [(model, "validation") for model in (
             Project, ProjectCreate, Asset, AssetNormalizationResult, StoryboardResult, Shot, ShotPatch,
             ShootPackage, GenerateResult, ExportJob, StudioSync, AudioCatalogResult,
+            AssetTagPatch, AlignmentRequest, KeyframePreparationResult, KeyframeQCReport,
         )],
         title="Coffee Shop Director project API",
     )
@@ -87,6 +122,13 @@ def _recompile(project: Project, settings: Settings, ids: set[str]) -> None:
 
 def _edit_shot(project: Project, shot_id: str, patch: ShotPatch, settings: Settings) -> Shot:
     original = project.shot(shot_id)
+    if project.style == "nature_morph":
+        if patch.order is not None and patch.order != original.order:
+            raise ValueError("液境共生的四镜顺序固定，以保持首尾帧连续。")
+        if patch.transition_preset is not None and not any(
+            cut.from_shot_id == shot_id and cut.preset == patch.transition_preset for cut in project.transitions
+        ):
+            raise ValueError("液境共生使用固定的三处转场。")
     shot = original
     if patch.active_revision is not None and patch.active_revision != shot.active_revision:
         shot = activate_revision(shot, patch.active_revision)
@@ -106,15 +148,29 @@ def _edit_shot(project: Project, shot_id: str, patch: ShotPatch, settings: Setti
     if instruction := (patch.instruction or "").strip():
         updates["merchant_notes"] = [*shot.merchant_notes, instruction][-12:]
         updates["director_intent"] = f"{shot.director_intent[:750]}\n{instruction}".strip()
+    if "reference_asset_id" in updates:
+        updates["reference_asset_confirmed"] = updates["reference_asset_id"] is not None
+        if shot.reference_asset_id != updates["reference_asset_id"]:
+            if shot.pending_shoot:
+                raise HTTPException(409, "请先回传本镜视频，再切换参考图。")
+            shot = clear_keyframe(shot)
+            project.keyframe_qc = None
+    if updates.get("camera_angle") and updates["camera_angle"] != shot.camera_angle:
+        if shot.pending_shoot:
+            raise HTTPException(409, "请先回传本镜视频，再调整视角。")
+        shot = clear_keyframe(shot)
+        updates["required_angle"] = target_asset_angle(updates["camera_angle"])
+        project.keyframe_qc = None
     if updates:
         shot = shot.model_copy(update=updates)
     _replace_shot(project, shot)
 
     affecting_frames = patch.order is not None or bool(
-        {"reference_asset_id", "end_reference_asset_id", "transition_preset"} & updates.keys()
+        {"reference_asset_id", "end_reference_asset_id", "transition_preset", "required_angle"} & updates.keys()
     )
     ids = {shot_id} if set(updates) - {"director_intent", "sfx_id"} else set()
     if affecting_frames:
+        project.keyframe_qc = None
         before = {item.shot_id: item.prompt_continuity() for item in project.shots}
         ordered = sorted(project.shots, key=lambda item: item.order)
         if patch.order is not None:
@@ -131,7 +187,7 @@ def _edit_shot(project: Project, shot_id: str, patch: ShotPatch, settings: Setti
     _recompile(project, settings, ids)
     updated = project.shot(shot_id)
     if patch.compiled_veo_prompt is not None:
-        updated.compiled_veo_prompt = patch.compiled_veo_prompt
+        updated.compiled_veo_prompt = sanitize_veo_prompt(project, patch.compiled_veo_prompt, updated)
     return updated
 
 
@@ -226,22 +282,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         project, _ = await store.edit(project_id, lambda current: apply_sync(current, body, settings))
         return project
 
+    @app.post("/api/assets/normalize", response_model=AssetNormalizationResult)
     @app.post("/api/projects/{project_id}/assets/normalize", response_model=AssetNormalizationResult)
     async def normalize(
-        project_id: Key,
+        project_id: Key | None = None,
         file: Annotated[UploadFile | None, File()] = None,
         files: Annotated[list[UploadFile] | None, File()] = None,
         cup_geometry: Annotated[Note | None, Form()] = None,
         liquid_visual: Annotated[Note | None, Form()] = None,
+        camera_angle: Annotated[AssetAngle | None, Form()] = None,
+        drink_state: Annotated[DrinkState | None, Form()] = None,
+        has_visible_logo: Annotated[bool | None, Form()] = None,
     ):
-        project = store.get(project_id)
+        project = store.get(project_id) if project_id else None
         inputs = ([file] if file else []) + (files or [])
         if not inputs:
             raise HTTPException(422, "请选择需要整理的照片。")
-        if len(inputs) > 40 - len(project.assets):
+        if len(inputs) > 40 - (len(project.assets) if project else 0):
             raise HTTPException(422, "每个项目最多保留 40 张参考图。")
         assets = []
-        store.publish(project_id, "normalization_progress", stage="normalization", progress=0)
+        if project_id:
+            store.publish(project_id, "normalization_progress", stage="normalization", progress=0)
         try:
             for index, image in enumerate(inputs, 1):
                 data = await image.read(MAX_UPLOAD_BYTES + 1)
@@ -250,23 +311,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 asset = await normalize_asset(
                     store.root, data, image.filename or "reference.jpg", cup_geometry=cup_geometry,
                     liquid_visual=liquid_visual, skills_root=settings.coffee_skills_root,
+                    rembg_model=settings.rembg_model, camera_angle=camera_angle,
+                    drink_state=drink_state, has_visible_logo=has_visible_logo,
                 )
                 assets.append(asset)
-                store.publish(project_id, "normalization_progress", stage="normalization",
-                              progress=round(index * 90 / len(inputs)))
+                if settings.gemini_vision_api_key and settings.gemini_vision_model:
+                    profile = await asyncio.to_thread(profile_asset, asset, settings)
+                    asset.asset_profile = profile
+                    asset.cup_geometry, asset.liquid_visual = profile.cup_geometry, profile.liquid_visual
+                if project_id:
+                    store.publish(project_id, "normalization_progress", stage="normalization",
+                                  progress=round(index * 90 / len(inputs)))
             def append(project: Project) -> None:
                 if len(project.assets) + len(assets) > 40:
                     raise HTTPException(409, "本项目参考图数量已达上限。")
                 project.assets.extend(assets)
-            await store.edit(project_id, append)
+                project.keyframe_qc = None
+            if project_id:
+                await store.edit(project_id, append)
         except BaseException:
-            for asset in assets:
-                for url in (asset.raw_url, asset.normalized_url, asset.alternate_normalized_url):
-                    if url:
-                        resolve_media(settings, url).unlink(missing_ok=True)
-            store.publish(project_id, "normalization_failed", stage="normalization")
+            discard_media(settings, {url for asset in assets for url in asset_media_urls(asset)})
+            if project_id:
+                store.publish(project_id, "normalization_failed", stage="normalization")
             raise
-        store.publish(project_id, "assets_ready", progress=100, assets=[item.model_dump(mode="json") for item in assets])
+        if project_id:
+            store.publish(project_id, "assets_ready", progress=100, assets=[item.model_dump(mode="json") for item in assets])
         return AssetNormalizationResult(assets=assets)
 
     @app.patch("/api/projects/{project_id}/assets/{asset_id}", response_model=Asset)
@@ -275,10 +344,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             asset = next((item for item in project.assets if item.asset_id == asset_id), None)
             if asset is None:
                 raise HTTPException(404, "找不到参考图。")
-            for key, text in body.model_dump(exclude_none=True).items():
-                if text.strip():
-                    setattr(asset, key, text.strip())
+            changes = body.model_dump(exclude_none=True)
+            for key in ("cup_geometry", "liquid_visual"):
+                if text := changes.get(key, "").strip():
+                    setattr(asset, key, text)
                     setattr(asset, f"{key}_confirmed", True)
+            profile = profile_asset(asset)
+            tags = {key: changes[key] for key in ("camera_angle", "drink_state", "has_visible_logo") if key in changes}
+            asset.asset_profile = profile.model_copy(update={**tags, "classification_source": "manual"}) if tags else profile
+            if tags:
+                routes = resolve_asset_routes(settings, project)
+                project.shots = [
+                    clear_keyframe(shot) if shot.keyframe_track and not shot.pending_shoot
+                    and not keyframe_matches_route(shot, routes[shot.shot_id]) else shot
+                    for shot in project.shots
+                ]
+                project.keyframe_qc = None
+                refresh_keyframe_directions(settings, project)
             reference_frames = {asset.normalized_url, asset.alternate_normalized_url} - {None}
             _recompile(project, settings, {
                 shot.shot_id for shot in project.shots
@@ -302,10 +384,132 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     transition.from_shot_id = ids[transition.from_shot_id]
                     transition.to_shot_id = ids[transition.to_shot_id]
             project.shots, project.transitions = shots, transitions
+            project.keyframe_qc = None
             return StoryboardResult(shots=shots, transitions=transitions)
         _, result = await store.edit(project_id, create)
         store.publish(project_id, "storyboard_ready", storyboard=result.model_dump(mode="json"))
         return result
+
+    def shot_project(shot_id: str, project_id: str | None) -> Project:
+        if project_id:
+            snapshot = store.get(project_id)
+            snapshot.shot(shot_id)
+            return snapshot
+        matches = []
+        for candidate in store.project_ids():
+            try:
+                current = store.get(candidate)
+                current.shot(shot_id)
+            except (KeyError, ProjectNotFound, ValueError):
+                continue
+            matches.append(current)
+            if len(matches) > 1:
+                raise HTTPException(409, "多个项目有同名镜头，请指定 project_id。")
+        if not matches:
+            raise HTTPException(404, "找不到该镜头。")
+        return matches[0]
+
+    async def commit_keyframes(snapshot: Project, result: KeyframePreparationResult) -> KeyframePreparationResult:
+        def commit(current: Project) -> None:
+            if current.state_version != snapshot.state_version:
+                raise HTTPException(409, "首帧处理期间项目已有修改，请重试。")
+            current.assets, current.shots = snapshot.assets, snapshot.shots
+            current.transitions, current.keyframe_qc = snapshot.transitions, result.qc
+
+        await store.edit(snapshot.project_id, commit)
+        store.publish(snapshot.project_id, "keyframes_updated", keyframes=result.model_dump(mode="json"))
+        return result
+
+    @app.post("/api/projects/{project_id}/prepare-keyframes", response_model=KeyframePreparationResult)
+    async def prepare_project_keyframes(project_id: Key):
+        snapshot = store.get(project_id)
+        if any(shot.pending_shoot for shot in snapshot.shots):
+            raise HTTPException(409, "请先回传正在拍摄的镜头，再准备新首帧。")
+        created: set[str] = set()
+        try:
+            await upgrade_legacy_assets(settings, snapshot, created)
+            result = await asyncio.to_thread(prepare_keyframes, settings, snapshot, created)
+            return await commit_keyframes(snapshot, result)
+        except BaseException:
+            discard_media(settings, created)
+            raise
+
+    @app.post("/api/shots/{shot_id}/upload-keyframe", response_model=KeyframePreparationResult)
+    @app.post("/api/projects/{project_id}/shots/{shot_id}/upload-keyframe", response_model=KeyframePreparationResult)
+    async def upload_keyframe(
+        shot_id: Key, file: Annotated[UploadFile, File()], project_id: Key | None = None,
+        frame_role: Annotated[FrameRole, Form()] = "first",
+    ):
+        snapshot = shot_project(shot_id, project_id)
+        shot = snapshot.shot(shot_id)
+        is_morph = snapshot.style == "nature_morph" and shot.role == "detail_morph"
+        if shot.keyframe_track != "track_b_recompose":
+            raise HTTPException(409, "请先准备首帧。仅跨视角镜头需要回传生成图。")
+        if frame_role == "last" and not is_morph:
+            raise HTTPException(422, "此镜头没有独立的尾帧回传任务。")
+        if is_morph and (not shot.first_frame_package or not shot.last_frame_package):
+            raise HTTPException(409, "请先准备液境共生的首尾帧任务。")
+        if frame_role == "last" and not shot.keyframe_url:
+            raise HTTPException(409, "请先回传旋转液浪首帧 K2，再以它为参考生成 K3。")
+        if any(item.pending_shoot for item in snapshot.shots):
+            raise HTTPException(409, "请先回传正在拍摄的镜头，再替换首帧。")
+        content = await file.read(MAX_UPLOAD_BYTES + 1)
+        if len(content) > MAX_UPLOAD_BYTES:
+            raise HTTPException(413, "每张首帧最多 15 MB。")
+        if is_morph:
+            existing_url = shot.keyframe_url if frame_role == "first" else shot.last_frame_url
+            product_urls = {url for asset in snapshot.assets for url in (
+                asset.original_url or asset.raw_url, asset.normalized_url, asset.alternate_normalized_url, asset.cutout_url,
+            ) if url}
+            frame = await asyncio.to_thread(
+                normalize_morph_keyframe, settings, content, keyframe_id="K2" if frame_role == "first" else "K3",
+                product_urls=product_urls, existing_url=existing_url,
+                k2_url=shot.keyframe_url if frame_role == "last" else None,
+            )
+            if frame.url == existing_url:
+                result = await asyncio.to_thread(assess_keyframes, settings, snapshot)
+                return await commit_keyframes(snapshot, result)
+        else:
+            frame = await asyncio.to_thread(normalize_returned_keyframe, settings, content)
+        created = {url for url in (frame.url, frame.mask_url) if url}
+        try:
+            result = await asyncio.to_thread(
+                apply_keyframe, settings, snapshot, shot_id, frame, frame_role=frame_role, created=created,
+            )
+            return await commit_keyframes(snapshot, result)
+        except BaseException:
+            discard_media(settings, created)
+            raise
+
+    @app.post("/api/projects/{project_id}/qc-keyframes", response_model=KeyframeQCReport)
+    async def check_keyframes(project_id: Key):
+        snapshot = store.get(project_id)
+        result = await asyncio.to_thread(assess_keyframes, settings, snapshot)
+        await commit_keyframes(snapshot, result)
+        return result.qc
+
+    @app.post("/api/shots/{shot_id}/auto-align", response_model=KeyframePreparationResult)
+    @app.post("/api/projects/{project_id}/shots/{shot_id}/auto-align", response_model=KeyframePreparationResult)
+    async def auto_align(shot_id: Key, body: AlignmentRequest | None = None, project_id: Key | None = None):
+        snapshot = shot_project(shot_id, project_id or (body.project_id if body else None))
+        if any(shot.pending_shoot for shot in snapshot.shots):
+            raise HTTPException(409, "请先回传正在拍摄的镜头，再调整首帧。")
+        report = await asyncio.to_thread(inspect_keyframes, settings, snapshot)
+        links = [
+            pair.to_shot_id if pair.from_shot_id == shot_id else pair.from_shot_id
+            for pair in report.pairs if pair.warning and shot_id in (pair.from_shot_id, pair.to_shot_id)
+        ]
+        reference = body.reference_shot_id if body and body.reference_shot_id else next(iter(links), None)
+        target = next((row for row in report.shots if row.shot_id == reference and not row.blocking), None)
+        if reference not in links or target is None or target.centroid is None:
+            raise HTTPException(422, "当前没有可对齐的相邻首帧，请先完成首帧体检。")
+        frame = await asyncio.to_thread(auto_align_keyframe_eyetrace, settings, snapshot.shot(shot_id), target.centroid)
+        try:
+            result = await asyncio.to_thread(apply_keyframe, settings, snapshot, shot_id, frame, aligned=True)
+            return await commit_keyframes(snapshot, result)
+        except BaseException:
+            discard_media(settings, {url for url in (frame.url, frame.mask_url, frame.outpaint_mask_url) if url})
+            raise
 
     @app.patch("/api/projects/{project_id}/shots/{shot_id}", response_model=Shot)
     async def patch_shot(project_id: Key, shot_id: Key, body: ShotPatch):
@@ -316,9 +520,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/api/projects/{project_id}/shots/{shot_id}/diagnose", response_model=Shot)
     async def diagnose(project_id: Key, shot_id: Key, body: DiagnosisRequest):
         def edit(project: Project) -> Shot:
-            if project.shot(shot_id).pending_shoot:
+            before = project.shot(shot_id)
+            if before.pending_shoot:
                 raise HTTPException(409, "完成本镜回传后可以诊断重拍。")
             shot = diagnose_shot(project, shot_id, body.tag, settings.coffee_skills_root)
+            if shot.camera_angle != before.camera_angle:
+                signatures = {item.shot_id: item.prompt_continuity() for item in project.shots}
+                shot = clear_keyframe(shot).model_copy(update={"required_angle": target_asset_angle(shot.camera_angle)})
+                project.keyframe_qc = None
+                _replace_shot(project, shot)
+                refresh_keyframe_directions(settings, project, signatures)
+                return project.shot(shot_id)
             _replace_shot(project, shot)
             return shot
         _, shot = await store.edit(project_id, edit)
@@ -436,6 +648,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if folder not in PUBLIC_FOLDERS:
             raise HTTPException(404)
         return media_response(f"/storage/{folder}/{filename}", download)
+
+    @app.get("/storage/assets/{asset_id}/{filename}", include_in_schema=False)
+    async def asset_media(asset_id: Key, filename: str, download: bool = False):
+        return media_response(f"/storage/assets/{asset_id}/{filename}", download)
 
     @app.get("/storage/projects/{project_id}/{folder}/{filename}", include_in_schema=False)
     async def legacy_media(project_id: str, folder: str, filename: str):

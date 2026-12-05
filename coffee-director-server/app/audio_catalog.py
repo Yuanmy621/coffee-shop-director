@@ -102,5 +102,14 @@ def sfx_record(sfx_id: str | None, root: Path | None = None) -> dict[str, Any] |
     return _record("sfx", sfx_id, root)
 
 
+def sfx_file_record(file: str | None, root: Path | None = None) -> dict[str, Any] | None:
+    if not file:
+        return None
+    for item in _read_catalog("sfx"):
+        if file in {item["file_path"], Path(item["file_path"]).name}:
+            return _describe(item, root)
+    return None
+
+
 def audio_catalog(root: Path | None = None) -> dict[str, list[dict[str, Any]]]:
     return {f"{kind}_catalog": [_describe(record, root) for record in _read_catalog(kind)] for kind in CATALOG_FILES}
